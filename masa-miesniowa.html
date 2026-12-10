@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Potencjał masy mięśniowej – Kalkulatory Fitness</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">KALKULATOR</div>
+      <h1>Potencjał masy mięśniowej</h1>
+      <p class="subtitle">Formuła Dr. Casey Butta – naturalny potencjał lean mass</p>
+    </header>
+
+    <nav class="navbar">
+      <a href="index.html" class="nav-home">Strona główna</a>
+      <div class="dropdown">
+        <button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
+        <div class="dropdown-menu">
+          <a href="zapotrzebowanie.html">Zapotrzebowanie kaloryczne</a>
+          <a href="masa-miesniowa.html">Potencjał masy mięśniowej</a>
+          <a href="bmi.html">Kalkulator BMI</a>
+          <a href="testosteron.html">Testosteron</a>
+        </div>
+      </div>
+    </nav>
+
+    <section class="card">
+      <h2>Potencjał przyrostu masy mięśniowej</h2>
+      <p class="desc">Formuła Dr. Casey Butta – szacunkowy maksymalny potencjał lean mass u naturalnego trenującego.</p>
+
+      <div class="form-group">
+        <div class="inputs-row">
+          <div>
+            <label>Wzrost (cm)</label>
+            <input type="number" id="m-height" value="180" min="140" max="220">
+          </div>
+          <div>
+            <label>Nadgarstek (cm)</label>
+            <input type="number" id="m-wrist" value="17.5" min="12" max="25" step="0.1">
+          </div>
+          <div>
+            <label>Kostka (cm)</label>
+            <input type="number" id="m-ankle" value="22" min="15" max="35" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Docelowy % tłuszczu</label>
+        <input type="number" id="m-bf" value="10" min="5" max="20" step="0.5" style="max-width:140px">
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Typowy zakres w formule Butta: 8–12%</p>
+      </div>
+
+      <button class="btn-calc" onclick="calcMuscle()">Oblicz potencjał</button>
+
+      <div id="muscle-result" class="result">
+        <div class="result-value" id="muscle-value">–</div>
+        <div class="result-label">kg lean mass (maks.)</div>
+        <div class="result-details" id="muscle-details"></div>
+      </div>
+    </section>
+
+    <footer>
+      <a href="index.html">← Strona główna</a> · Kalkulatory Fitness
+    </footer>
+  </div>
+  <script src="nav.js"></script>
+  <script>
+    function calcMuscle() {
+      const hCm = parseFloat(document.getElementById('m-height').value);
+      const wCm = parseFloat(document.getElementById('m-wrist').value);
+      const aCm = parseFloat(document.getElementById('m-ankle').value);
+      const bf = parseFloat(document.getElementById('m-bf').value);
+      if (!hCm || !wCm || !aCm || !bf) return;
+
+      const H = hCm / 2.54;
+      const W = wCm / 2.54;
+      const A = aCm / 2.54;
+
+      const lbmLbs = Math.pow(H, 1.5) * (Math.sqrt(W) / 22.667 + Math.sqrt(A) / 17.0104) * (bf / 224 + 1);
+      const lbmKg = lbmLbs * 0.453592;
+      const realisticKg = lbmKg * 0.95;
+      const totalWeight = lbmKg / (1 - bf / 100);
+
+      document.getElementById('muscle-value').textContent = lbmKg.toFixed(1);
+      document.getElementById('muscle-details').innerHTML =
+        'Realistyczny cel (~95%): <strong>' + realisticKg.toFixed(1) + ' kg</strong> lean mass<br>' +
+        'Przy ' + bf + '% BF całkowita masa ciała ≈ <strong>' + totalWeight.toFixed(1) + ' kg</strong><br>' +
+        'Pomiar: nadgarstek po stronie dłoni (za kostką), kostka w najwęższym punkcie.';
+      document.getElementById('muscle-result').classList.add('show');
+    }
+  </script>
+</body>
+</html>
