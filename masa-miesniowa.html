@@ -5,16 +5,263 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Potencjał masy mięśniowej – Kalkulatory Fitness</title>
   <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="badge">KALKULATOR</div>
-      <h1>Potencjał masy mięśniowej</h1>
-      <p class="subtitle">Formuła Dr. Casey Butta – naturalny potencjał lean mass</p>
-    </header>
+  <style>
+    body.calc-page { background: #0a0a0a; }
 
-    <nav class="navbar">
+    .calc-page .navbar {
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .calc-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 12px 16px 48px;
+    }
+
+    .calc-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 20px;
+      padding: 28px 22px 24px;
+    }
+
+    .calc-badge {
+      display: inline-block;
+      background: #f5c518;
+      color: #000;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .calc-card h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .calc-card .intro {
+      color: #9a9a9a;
+      font-size: 0.92rem;
+      margin-bottom: 26px;
+      line-height: 1.5;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.88rem;
+      color: #b0b0b0;
+      margin-bottom: 10px;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metrics-row.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .metric label {
+      display: block;
+      font-size: 0.82rem;
+      color: #9a9a9a;
+      margin-bottom: 8px;
+    }
+
+    .metric input {
+      width: 100%;
+      background: #0f0f0f;
+      border: 1px solid #2f2f2f;
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 1rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .metric input:focus { border-color: #f5c518; }
+    .metric input::placeholder { color: #555; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #777;
+      margin: -4px 0 18px;
+      line-height: 1.4;
+    }
+
+    .calc-submit {
+      width: 100%;
+      background: #f5c518;
+      color: #111;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+      margin-top: 6px;
+    }
+
+    .calc-submit:hover { background: #e0b000; }
+
+    .error-msg {
+      display: none;
+      color: #f87171;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .error-msg.show { display: block; }
+
+    .result-box {
+      display: none;
+      margin-top: 22px;
+      border: 1.5px solid #f5c518;
+      border-radius: 16px;
+      padding: 22px 16px;
+      background: #0f0f0f;
+    }
+
+    .result-box.show { display: block; }
+
+    .result-kicker {
+      color: #f5c518;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .result-main {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .result-number {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .result-unit {
+      color: #9a9a9a;
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .result-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      background: #141414;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+
+    .result-row span:first-child { color: #a0a0a0; }
+    .result-row span:last-child { color: #fff; font-weight: 600; text-align: right; }
+
+    .result-row.highlight {
+      background: rgba(245, 197, 24, 0.1);
+      border: 1px solid rgba(245, 197, 24, 0.25);
+    }
+
+    .result-row .yes { color: #fbbf24; }
+    .result-row .no { color: #4ade80; }
+
+    .meas-title {
+      color: #f5c518;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin: 8px 0 10px;
+      text-align: center;
+    }
+
+    .meas-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .meas-table th,
+    .meas-table td {
+      padding: 8px 6px;
+      text-align: center;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .meas-table th {
+      color: #9a9a9a;
+      font-weight: 600;
+      font-size: 0.68rem;
+      line-height: 1.3;
+    }
+
+    .meas-table td:first-child,
+    .meas-table th:first-child {
+      text-align: left;
+      color: #ccc;
+    }
+
+    .meas-table td { color: #fff; font-weight: 600; }
+
+    .result-note {
+      color: #777;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      font-style: italic;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .page-footer {
+      text-align: center;
+      margin-top: 28px;
+      color: #666;
+      font-size: 0.8rem;
+    }
+
+    .page-footer a {
+      color: #f5c518;
+      text-decoration: none;
+    }
+
+    @media (max-width: 420px) {
+      .calc-card { padding: 24px 16px 20px; }
+      .calc-card h1 { font-size: 1.35rem; }
+      .meas-table { font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body class="calc-page">
+  <div class="calc-shell">
+    <nav class="navbar" style="justify-content:center; margin-bottom:18px;">
       <a href="index.html" class="nav-home">Strona główna</a>
       <div class="dropdown">
         <button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
@@ -27,70 +274,222 @@
       </div>
     </nav>
 
-    <section class="card">
-      <h2>Potencjał przyrostu masy mięśniowej</h2>
-      <p class="desc">Formuła Dr. Casey Butta – szacunkowy maksymalny potencjał lean mass u naturalnego trenującego.</p>
+    <div class="calc-card">
+      <div class="calc-badge">KALKULATOR</div>
+      <h1>Potencjał masy mięśniowej</h1>
+      <p class="intro">Formuła Dr. Casey Butta – szacunek naturalnego potencjału lean mass i obwodów (dla mężczyzn).</p>
 
-      <div class="form-group">
-        <div class="inputs-row">
-          <div>
-            <label>Wzrost (cm)</label>
-            <input type="number" id="m-height" value="180" min="140" max="220">
-          </div>
-          <div>
-            <label>Nadgarstek (cm)</label>
-            <input type="number" id="m-wrist" value="17.5" min="12" max="25" step="0.1">
-          </div>
-          <div>
-            <label>Kostka (cm)</label>
-            <input type="number" id="m-ankle" value="22" min="15" max="35" step="0.1">
-          </div>
+      <div class="metrics-row three">
+        <div class="metric">
+          <label for="m-height">Wzrost (cm)</label>
+          <input type="number" id="m-height" placeholder="180" min="150" max="220" step="0.1">
+        </div>
+        <div class="metric">
+          <label for="m-weight">Waga (kg)</label>
+          <input type="number" id="m-weight" placeholder="70" min="45" max="180" step="0.1">
+        </div>
+        <div class="metric">
+          <label for="m-bf">% tłuszczu</label>
+          <input type="number" id="m-bf" placeholder="12" min="5" max="35" step="0.1">
         </div>
       </div>
 
-      <div class="form-group">
-        <label>Docelowy % tłuszczu</label>
-        <input type="number" id="m-bf" value="10" min="5" max="20" step="0.5" style="max-width:140px">
-        <p style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Typowy zakres w formule Butta: 8–12%</p>
+      <div class="metrics-row">
+        <div class="metric">
+          <label for="m-wrist">Nadgarstek (cm)</label>
+          <input type="number" id="m-wrist" placeholder="17" min="13" max="23" step="0.1">
+        </div>
+        <div class="metric">
+          <label for="m-ankle">Kostka (cm)</label>
+          <input type="number" id="m-ankle" placeholder="22" min="17" max="30" step="0.1">
+        </div>
       </div>
+      <p class="hint">Nadgarstek: po stronie dłoni, za kostką. Kostka: najwęższe miejsce nad kostką.</p>
 
-      <button class="btn-calc" onclick="calcMuscle()">Oblicz potencjał</button>
+      <button type="button" class="calc-submit" onclick="calcMuscle()">Oblicz potencjał</button>
+      <div id="error-msg" class="error-msg"></div>
 
-      <div id="muscle-result" class="result">
-        <div class="result-value" id="muscle-value">–</div>
-        <div class="result-label">kg lean mass (maks.)</div>
-        <div class="result-details" id="muscle-details"></div>
+      <div id="result-box" class="result-box">
+        <div class="result-kicker">TWÓJ POTENCJAŁ NATURALNY</div>
+
+        <div class="result-main">
+          <div class="result-number" id="res-max-lbm">–</div>
+          <div class="result-unit">kg lean mass (maks. realny)</div>
+        </div>
+
+        <div class="result-rows">
+          <div class="result-row">
+            <span>Aktualna lean mass</span>
+            <span id="res-current">–</span>
+          </div>
+          <div class="result-row highlight">
+            <span>Potencjał lean mass</span>
+            <span id="res-potential">–</span>
+          </div>
+          <div class="result-row highlight">
+            <span>Do zbudowania</span>
+            <span id="res-gain">–</span>
+          </div>
+          <div class="result-row">
+            <span>Hard gainer (góra)</span>
+            <span id="res-hg-upper">–</span>
+          </div>
+          <div class="result-row">
+            <span>Hard gainer (dół)</span>
+            <span id="res-hg-lower">–</span>
+          </div>
+          <div class="result-row">
+            <span>Potencjał hard gainera</span>
+            <span id="res-hg-lbm">–</span>
+          </div>
+          <div class="result-row">
+            <span>Do zbudowania (HG)</span>
+            <span id="res-hg-gain">–</span>
+          </div>
+        </div>
+
+        <div class="meas-title">PRZEWIDYWANE OBWODY (cm)</div>
+        <table class="meas-table">
+          <thead>
+            <tr>
+              <th>Partia</th>
+              <th>Min<br>HG</th>
+              <th>Realistyczny</th>
+              <th>Elite<br>natural</th>
+            </tr>
+          </thead>
+          <tbody id="meas-body"></tbody>
+        </table>
+
+        <div class="result-note">
+          Szacunek na podstawie formuły Dr. Casey Butta (dane naturalnych kulturystów). Wyniki są orientacyjne – genetyka, trening i dieta mogą je zmieniać. Kalkulator przeznaczony dla mężczyzn.
+        </div>
       </div>
-    </section>
+    </div>
 
-    <footer>
+    <div class="page-footer">
       <a href="index.html">← Strona główna</a> · Kalkulatory Fitness
-    </footer>
+    </div>
   </div>
+
   <script src="nav.js"></script>
   <script>
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.classList.add('show');
+      document.getElementById('result-box').classList.remove('show');
+    }
+
+    function hideError() {
+      const el = document.getElementById('error-msg');
+      el.classList.remove('show');
+      el.textContent = '';
+    }
+
     function calcMuscle() {
       const hCm = parseFloat(document.getElementById('m-height').value);
-      const wCm = parseFloat(document.getElementById('m-wrist').value);
-      const aCm = parseFloat(document.getElementById('m-ankle').value);
+      const weight = parseFloat(document.getElementById('m-weight').value);
       const bf = parseFloat(document.getElementById('m-bf').value);
-      if (!hCm || !wCm || !aCm || !bf) return;
+      const wristCm = parseFloat(document.getElementById('m-wrist').value);
+      const ankleCm = parseFloat(document.getElementById('m-ankle').value);
 
+      if (!hCm || hCm < 150 || hCm > 220) {
+        showError('Wpisz poprawny wzrost (150–220 cm).');
+        return;
+      }
+      if (!weight || weight < 45 || weight > 180) {
+        showError('Wpisz poprawną wagę (45–180 kg).');
+        return;
+      }
+      if (!bf || bf < 5 || bf > 35) {
+        showError('Wpisz poprawny % tłuszczu (5–35).');
+        return;
+      }
+      if (!wristCm || wristCm < 13 || wristCm > 23) {
+        showError('Wpisz poprawny obwód nadgarstka (13–23 cm).');
+        return;
+      }
+      if (!ankleCm || ankleCm < 17 || ankleCm > 30) {
+        showError('Wpisz poprawny obwód kostki (17–30 cm).');
+        return;
+      }
+
+      hideError();
+
+      // inches for Casey Butt formulas
       const H = hCm / 2.54;
-      const W = wCm / 2.54;
-      const A = aCm / 2.54;
+      const W = wristCm / 2.54;
+      const A = ankleCm / 2.54;
 
-      const lbmLbs = Math.pow(H, 1.5) * (Math.sqrt(W) / 22.667 + Math.sqrt(A) / 17.0104) * (bf / 224 + 1);
-      const lbmKg = lbmLbs * 0.453592;
-      const realisticKg = lbmKg * 0.95;
-      const totalWeight = lbmKg / (1 - bf / 100);
+      // Current lean mass
+      const currentLbm = weight * (1 - bf / 100);
 
-      document.getElementById('muscle-value').textContent = lbmKg.toFixed(1);
-      document.getElementById('muscle-details').innerHTML =
-        'Realistyczny cel (~95%): <strong>' + realisticKg.toFixed(1) + ' kg</strong> lean mass<br>' +
-        'Przy ' + bf + '% BF całkowita masa ciała ≈ <strong>' + totalWeight.toFixed(1) + ' kg</strong><br>' +
-        'Pomiar: nadgarstek po stronie dłoni (za kostką), kostka w najwęższym punkcie.';
-      document.getElementById('muscle-result').classList.add('show');
+      // Max LBM – linear form of Butt (good match to calculatedbody-style feasible max)
+      // at ~10–12% condition; we report feasible max at 10% structure + slight BF term
+      const maxLbmLbs = H * (W / 7.2546 + A / 5.9772) * (10 / 450 + 1);
+      const maxLbm = maxLbmLbs * 0.453592;
+
+      // Nonlinear (elite ceiling)
+      const eliteLbmLbs = Math.pow(H, 1.5) * (Math.sqrt(W) / 22.667 + Math.sqrt(A) / 17.0104) * (10 / 224 + 1);
+      const eliteLbm = eliteLbmLbs * 0.453592;
+
+      // Feasible / hard-gainer potentials
+      const feasibleLbm = maxLbm; // ~calculatedbody "potential feasible maximum"
+      const hardGainerLbm = feasibleLbm * 0.95;
+
+      const gain = Math.max(0, feasibleLbm - currentLbm);
+      const hgGain = Math.max(0, hardGainerLbm - currentLbm);
+
+      // Hard gainer flags (relative joint size vs height)
+      const wristRatio = wristCm / hCm;
+      const ankleRatio = ankleCm / hCm;
+      const hgUpper = wristRatio < 0.098;
+      const hgLower = ankleRatio < 0.125;
+
+      // Measurement equations (inches) → cm
+      const elite = {
+        chest: (1.6817 * W + 1.3759 * A + 0.3314 * H) * 2.54,
+        bicep: (1.2033 * W + 0.1236 * H) * 2.54,
+        forearm: (0.9626 * W + 0.0989 * H) * 2.54,
+        neck: (1.1424 * W + 0.1236 * H) * 2.54,
+        thigh: (1.3868 * A + 0.1805 * H) * 2.54,
+        calf: (0.9298 * A + 0.1210 * H) * 2.54
+      };
+
+      const parts = [
+        ['Klatka', elite.chest],
+        ['Biceps', elite.bicep],
+        ['Przedramię', elite.forearm],
+        ['Szyja', elite.neck],
+        ['Udo', elite.thigh],
+        ['Łydka', elite.calf]
+      ];
+
+      document.getElementById('res-max-lbm').textContent = feasibleLbm.toFixed(1);
+      document.getElementById('res-current').textContent = currentLbm.toFixed(1) + ' kg';
+      document.getElementById('res-potential').textContent = feasibleLbm.toFixed(1) + ' kg';
+      document.getElementById('res-gain').textContent = gain.toFixed(1) + ' kg';
+      document.getElementById('res-hg-upper').innerHTML = hgUpper
+        ? '<span class="yes">Tak</span>'
+        : '<span class="no">Nie</span>';
+      document.getElementById('res-hg-lower').innerHTML = hgLower
+        ? '<span class="yes">Tak</span>'
+        : '<span class="no">Nie</span>';
+      document.getElementById('res-hg-lbm').textContent = hardGainerLbm.toFixed(1) + ' kg';
+      document.getElementById('res-hg-gain').textContent = hgGain.toFixed(1) + ' kg';
+
+      const tbody = document.getElementById('meas-body');
+      tbody.innerHTML = parts.map(function (p) {
+        const eliteCm = p[1];
+        const realistic = eliteCm * 0.935;
+        const minHg = eliteCm * 0.89;
+        return '<tr><td>' + p[0] + '</td><td>' + minHg.toFixed(1) + '</td><td>' +
+          realistic.toFixed(1) + '</td><td>' + eliteCm.toFixed(1) + '</td></tr>';
+      }).join('');
+
+      document.getElementById('result-box').classList.add('show');
+      document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   </script>
 </body>
