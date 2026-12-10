@@ -7,429 +7,148 @@
   <link rel="stylesheet" href="style.css">
   <style>
     body.calc-page { background: #0a0a0a; }
-
-    .calc-page .navbar {
-      max-width: 440px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .calc-shell {
-      max-width: 440px;
-      margin: 0 auto;
-      padding: 12px 16px 48px;
-    }
-
-    .calc-card {
-      background: #141414;
-      border: 1px solid #2a2a2a;
-      border-radius: 20px;
-      padding: 28px 22px 24px;
-    }
-
-    .calc-badge {
-      display: inline-block;
-      background: #f5c518;
-      color: #000;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-    }
-
-    .calc-card h1 {
-      font-size: 1.55rem;
-      font-weight: 700;
-      line-height: 1.25;
-      margin-bottom: 10px;
-      color: #fff;
-    }
-
-    .calc-card .intro {
-      color: #9a9a9a;
-      font-size: 0.92rem;
-      margin-bottom: 26px;
-      line-height: 1.5;
-    }
-
-    .metrics-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .metric label {
-      display: block;
-      font-size: 0.82rem;
-      color: #9a9a9a;
-      margin-bottom: 8px;
-    }
-
-    .metric input {
-      width: 100%;
-      background: #0f0f0f;
-      border: 1px solid #2f2f2f;
-      color: #fff;
-      border-radius: 12px;
-      padding: 14px 12px;
-      font-size: 1rem;
-      outline: none;
-      font-family: inherit;
-    }
-
+    .page-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 48px; }
+    .calc-shell { max-width: 440px; margin: 0 auto; }
+    .calc-card { background: #141414; border: 1px solid #2a2a2a; border-radius: 20px; padding: 28px 22px 24px; }
+    .calc-badge { display: inline-block; background: #f5c518; color: #000; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }
+    .calc-card h1 { font-size: 1.55rem; font-weight: 700; line-height: 1.25; margin-bottom: 10px; color: #fff; }
+    .calc-card .intro { color: #9a9a9a; font-size: 0.92rem; margin-bottom: 26px; line-height: 1.5; }
+    .metrics-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .metric label { display: block; font-size: 0.82rem; color: #9a9a9a; margin-bottom: 8px; }
+    .metric input { width: 100%; background: #0f0f0f; border: 1px solid #2f2f2f; color: #fff; border-radius: 12px; padding: 14px 12px; font-size: 1rem; outline: none; font-family: inherit; }
     .metric input:focus { border-color: #f5c518; }
     .metric input::placeholder { color: #555; }
-
-    .calc-submit {
-      width: 100%;
-      background: #f5c518;
-      color: #111;
-      border: none;
-      border-radius: 12px;
-      padding: 16px;
-      font-size: 1.02rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: background 0.15s;
-    }
-
+    .calc-submit { width: 100%; background: #f5c518; color: #111; border: none; border-radius: 12px; padding: 16px; font-size: 1.02rem; font-weight: 700; cursor: pointer; font-family: inherit; }
     .calc-submit:hover { background: #e0b000; }
-
-    .error-msg {
-      display: none;
-      color: #f87171;
-      font-size: 0.85rem;
-      text-align: center;
-      margin-top: 12px;
-    }
-
+    .error-msg { display: none; color: #f87171; font-size: 0.85rem; text-align: center; margin-top: 12px; }
     .error-msg.show { display: block; }
-
-    .result-box {
-      display: none;
-      margin-top: 22px;
-      border: 1.5px solid #f5c518;
-      border-radius: 16px;
-      padding: 22px 16px 18px;
-      background: #0f0f0f;
-    }
-
+    .result-box { display: none; margin-top: 22px; border: 1.5px solid #f5c518; border-radius: 16px; padding: 22px 16px 18px; background: #0f0f0f; }
     .result-box.show { display: block; }
-
-    .result-kicker {
-      color: #f5c518;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
-    .result-number {
-      font-size: 2.6rem;
-      font-weight: 800;
-      text-align: center;
-      line-height: 1.1;
-      color: #fff;
-    }
-
-    .result-category {
-      text-align: center;
-      font-size: 1rem;
-      font-weight: 700;
-      margin-top: 6px;
-      margin-bottom: 20px;
-    }
-
-    /* BMI scale bar */
-    .bmi-scale-wrap {
-      margin: 0 2px 8px;
-    }
-
-    .bmi-scale {
-      position: relative;
-      height: 14px;
-      border-radius: 999px;
-      overflow: visible;
-      display: flex;
-      background: #222;
-    }
-
-    .bmi-seg {
-      height: 100%;
-    }
-
+    .result-kicker { color: #f5c518; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; text-align: center; margin-bottom: 10px; }
+    .result-number { font-size: 2.6rem; font-weight: 800; text-align: center; line-height: 1.1; color: #fff; }
+    .result-category { text-align: center; font-size: 1rem; font-weight: 700; margin-top: 6px; margin-bottom: 20px; }
+    .bmi-scale-wrap { margin: 0 2px 8px; }
+    .bmi-scale { position: relative; height: 14px; border-radius: 999px; overflow: visible; display: flex; background: #222; }
+    .bmi-seg { height: 100%; }
     .bmi-seg:first-child { border-radius: 999px 0 0 999px; }
     .bmi-seg:last-child { border-radius: 0 999px 999px 0; }
-
-    .seg-under { background: #3b82f6; flex: 3.5; }   /* 15–18.5 → 3.5 units */
-    .seg-normal { background: #22c55e; flex: 6.5; }  /* 18.5–25 → 6.5 */
-    .seg-over { background: #eab308; flex: 5; }      /* 25–30 → 5 */
-    .seg-ob1 { background: #f97316; flex: 5; }       /* 30–35 → 5 */
-    .seg-ob2 { background: #ef4444; flex: 5; }       /* 35–40 → 5 */
-    .seg-ob3 { background: #b91c1c; flex: 5; }       /* 40–45 → 5 */
-
-    .bmi-marker {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      border: 3px solid #111;
-      box-shadow: 0 0 0 2px #f5c518, 0 2px 8px rgba(0,0,0,0.5);
-      z-index: 2;
-      transition: left 0.35s ease;
-    }
-
-    .bmi-marker-label {
-      position: absolute;
-      top: -28px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #f5c518;
-      color: #111;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .bmi-scale-labels {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8px;
-      font-size: 0.68rem;
-      color: #777;
-      padding: 0 2px;
-    }
-
-    .bmi-legend {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: #c0c0c0;
-      background: #141414;
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .legend-item.active {
-      outline: 1px solid #f5c518;
-      background: rgba(245, 197, 24, 0.08);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .result-note {
-      color: #777;
-      font-size: 0.76rem;
-      line-height: 1.45;
-      font-style: italic;
-      margin-top: 14px;
-      text-align: center;
-    }
-
-    .page-footer {
-      text-align: center;
-      margin-top: 28px;
-      color: #666;
-      font-size: 0.8rem;
-    }
-
-    .page-footer a {
-      color: #f5c518;
-      text-decoration: none;
-    }
-
-    @media (max-width: 420px) {
-      .calc-card { padding: 24px 16px 20px; }
-      .calc-card h1 { font-size: 1.35rem; }
-      .bmi-legend { grid-template-columns: 1fr; }
-    }
+    .seg-under { background: #3b82f6; flex: 3.5; }
+    .seg-normal { background: #22c55e; flex: 6.5; }
+    .seg-over { background: #eab308; flex: 5; }
+    .seg-ob1 { background: #f97316; flex: 5; }
+    .seg-ob2 { background: #ef4444; flex: 5; }
+    .seg-ob3 { background: #b91c1c; flex: 5; }
+    .bmi-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #111; box-shadow: 0 0 0 2px #f5c518, 0 2px 8px rgba(0,0,0,0.5); z-index: 2; transition: left 0.35s ease; }
+    .bmi-marker-label { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); background: #f5c518; color: #111; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+    .bmi-scale-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.68rem; color: #777; padding: 0 2px; }
+    .bmi-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #c0c0c0; background: #141414; border-radius: 8px; padding: 8px 10px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-item.active { outline: 1px solid #f5c518; background: rgba(245, 197, 24, 0.08); color: #fff; font-weight: 600; }
+    .result-note { color: #777; font-size: 0.76rem; line-height: 1.45; font-style: italic; margin-top: 14px; text-align: center; }
+    .page-footer { text-align: center; margin-top: 28px; color: #666; font-size: 0.8rem; }
+    .page-footer a { color: #f5c518; text-decoration: none; }
   </style>
 </head>
 <body class="calc-page">
-  <div class="calc-shell">
-    <nav class="navbar" style="justify-content:center; margin-bottom:18px;">
-      <a href="index.html" class="nav-home">Strona główna</a>
-      <div class="dropdown">
-        <button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
-        <div class="dropdown-menu">
-          <a href="zapotrzebowanie.html">Zapotrzebowanie kaloryczne</a>
-          <a href="masa-miesniowa.html">Potencjał masy mięśniowej</a>
-          <a href="bmi.html">Kalkulator BMI</a>
-          <a href="testosteron.html">Testosteron</a>
+  <div class="page-wrap">
+    <nav class="topnav">
+      <a class="topnav-brand" href="index.html">kalkulatory<span>.fitness</span></a>
+      <div class="topnav-actions">
+        <div class="dropdown">
+          <button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
+          <div class="dropdown-menu">
+            <a href="zapotrzebowanie.html">Zapotrzebowanie kaloryczne</a>
+            <a href="masa-miesniowa.html">Potencjał masy mięśniowej</a>
+            <a href="bmi.html">Kalkulator BMI</a>
+          </div>
         </div>
+        <div class="dropdown">
+          <button type="button" class="dropdown-btn" aria-expanded="false">Zdrowie ▾</button>
+          <div class="dropdown-menu">
+            <a href="testosteron.html">Testosteron</a>
+          </div>
+        </div>
+        <a class="topnav-home" href="index.html">STRONA GŁÓWNA</a>
       </div>
     </nav>
 
-    <div class="calc-card">
-      <div class="calc-badge">KALKULATOR</div>
-      <h1>Kalkulator BMI</h1>
-      <p class="intro">Wskaźnik masy ciała – szybka orientacyjna ocena z wizualną skalą zakresów.</p>
-
-      <div class="metrics-row">
-        <div class="metric">
-          <label for="bmi-height">Wzrost (cm)</label>
-          <input type="number" id="bmi-height" placeholder="180" min="120" max="230">
+    <div class="calc-shell">
+      <div class="calc-card">
+        <div class="calc-badge">KALKULATOR</div>
+        <h1>Kalkulator BMI</h1>
+        <p class="intro">Wskaźnik masy ciała – szybka orientacyjna ocena z wizualną skalą zakresów.</p>
+        <div class="metrics-row">
+          <div class="metric">
+            <label for="bmi-height">Wzrost (cm)</label>
+            <input type="number" id="bmi-height" placeholder="180" min="120" max="230">
+          </div>
+          <div class="metric">
+            <label for="bmi-weight">Waga (kg)</label>
+            <input type="number" id="bmi-weight" placeholder="80" min="30" max="250">
+          </div>
         </div>
-        <div class="metric">
-          <label for="bmi-weight">Waga (kg)</label>
-          <input type="number" id="bmi-weight" placeholder="80" min="30" max="250">
-        </div>
-      </div>
-
-      <button type="button" class="calc-submit" onclick="calcBmi()">Oblicz BMI</button>
-      <div id="error-msg" class="error-msg"></div>
-
-      <div id="result-box" class="result-box">
-        <div class="result-kicker">TWOJE BMI</div>
-        <div class="result-number" id="bmi-value">–</div>
-        <div class="result-category" id="bmi-category">–</div>
-
-        <div class="bmi-scale-wrap">
-          <div class="bmi-scale" id="bmi-scale">
-            <div class="bmi-seg seg-under"></div>
-            <div class="bmi-seg seg-normal"></div>
-            <div class="bmi-seg seg-over"></div>
-            <div class="bmi-seg seg-ob1"></div>
-            <div class="bmi-seg seg-ob2"></div>
-            <div class="bmi-seg seg-ob3"></div>
-            <div class="bmi-marker" id="bmi-marker">
-              <div class="bmi-marker-label" id="bmi-marker-label">–</div>
+        <button type="button" class="calc-submit" onclick="calcBmi()">Oblicz BMI</button>
+        <div id="error-msg" class="error-msg"></div>
+        <div id="result-box" class="result-box">
+          <div class="result-kicker">TWOJE BMI</div>
+          <div class="result-number" id="bmi-value">–</div>
+          <div class="result-category" id="bmi-category">–</div>
+          <div class="bmi-scale-wrap">
+            <div class="bmi-scale" id="bmi-scale">
+              <div class="bmi-seg seg-under"></div>
+              <div class="bmi-seg seg-normal"></div>
+              <div class="bmi-seg seg-over"></div>
+              <div class="bmi-seg seg-ob1"></div>
+              <div class="bmi-seg seg-ob2"></div>
+              <div class="bmi-seg seg-ob3"></div>
+              <div class="bmi-marker" id="bmi-marker"><div class="bmi-marker-label" id="bmi-marker-label">–</div></div>
             </div>
+            <div class="bmi-scale-labels"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45+</span></div>
           </div>
-          <div class="bmi-scale-labels">
-            <span>15</span>
-            <span>18.5</span>
-            <span>25</span>
-            <span>30</span>
-            <span>35</span>
-            <span>40</span>
-            <span>45+</span>
+          <div class="bmi-legend" id="bmi-legend">
+            <div class="legend-item" data-cat="under"><span class="legend-dot" style="background:#3b82f6"></span>Niedowaga <18.5</div>
+            <div class="legend-item" data-cat="normal"><span class="legend-dot" style="background:#22c55e"></span>Norma 18.5–24.9</div>
+            <div class="legend-item" data-cat="over"><span class="legend-dot" style="background:#eab308"></span>Nadwaga 25–29.9</div>
+            <div class="legend-item" data-cat="ob1"><span class="legend-dot" style="background:#f97316"></span>Otyłość I 30–34.9</div>
+            <div class="legend-item" data-cat="ob2"><span class="legend-dot" style="background:#ef4444"></span>Otyłość II 35–39.9</div>
+            <div class="legend-item" data-cat="ob3"><span class="legend-dot" style="background:#b91c1c"></span>Otyłość III ≥40</div>
           </div>
-        </div>
-
-        <div class="bmi-legend" id="bmi-legend">
-          <div class="legend-item" data-cat="under">
-            <span class="legend-dot" style="background:#3b82f6"></span>
-            Niedowaga <18.5
-          </div>
-          <div class="legend-item" data-cat="normal">
-            <span class="legend-dot" style="background:#22c55e"></span>
-            Norma 18.5–24.9
-          </div>
-          <div class="legend-item" data-cat="over">
-            <span class="legend-dot" style="background:#eab308"></span>
-            Nadwaga 25–29.9
-          </div>
-          <div class="legend-item" data-cat="ob1">
-            <span class="legend-dot" style="background:#f97316"></span>
-            Otyłość I 30–34.9
-          </div>
-          <div class="legend-item" data-cat="ob2">
-            <span class="legend-dot" style="background:#ef4444"></span>
-            Otyłość II 35–39.9
-          </div>
-          <div class="legend-item" data-cat="ob3">
-            <span class="legend-dot" style="background:#b91c1c"></span>
-            Otyłość III ≥40
-          </div>
-        </div>
-
-        <div class="result-note">
-          BMI = masa (kg) / wzrost² (m). To miara orientacyjna – nie uwzględnia masy mięśniowej ani rozkładu tkanki tłuszczowej.
+          <div class="result-note">BMI = masa (kg) / wzrost² (m). To miara orientacyjna – nie uwzględnia masy mięśniowej ani rozkładu tkanki tłuszczowej.</div>
         </div>
       </div>
-    </div>
-
-    <div class="page-footer">
-      <a href="index.html">← Strona główna</a> · Kalkulatory Fitness
+      <div class="page-footer"><a href="index.html">← Strona główna</a> · Kalkulatory Fitness</div>
     </div>
   </div>
-
   <script src="nav.js"></script>
   <script>
-    // Scale mapped from BMI 15 → 45 (30 units total)
-    // segments proportional: 3.5 + 6.5 + 5 + 5 + 5 + 5 = 30
     function bmiToPercent(bmi) {
-      const min = 15;
-      const max = 45;
+      const min = 15, max = 45;
       const clamped = Math.min(max, Math.max(min, bmi));
       return ((clamped - min) / (max - min)) * 100;
     }
-
     function calcBmi() {
       const hCm = parseFloat(document.getElementById('bmi-height').value);
       const w = parseFloat(document.getElementById('bmi-weight').value);
       const err = document.getElementById('error-msg');
-
-      if (!hCm || hCm < 120 || hCm > 230) {
-        err.textContent = 'Wpisz poprawny wzrost (120–230 cm).';
-        err.classList.add('show');
-        document.getElementById('result-box').classList.remove('show');
-        return;
-      }
-      if (!w || w < 30 || w > 250) {
-        err.textContent = 'Wpisz poprawną wagę (30–250 kg).';
-        err.classList.add('show');
-        document.getElementById('result-box').classList.remove('show');
-        return;
-      }
-
-      err.classList.remove('show');
-      err.textContent = '';
-
-      const h = hCm / 100;
-      const bmi = w / (h * h);
-
-      let cat = '';
-      let color = '';
-      let key = '';
-
+      if (!hCm || hCm < 120 || hCm > 230) { err.textContent = 'Wpisz poprawny wzrost (120–230 cm).'; err.classList.add('show'); document.getElementById('result-box').classList.remove('show'); return; }
+      if (!w || w < 30 || w > 250) { err.textContent = 'Wpisz poprawną wagę (30–250 kg).'; err.classList.add('show'); document.getElementById('result-box').classList.remove('show'); return; }
+      err.classList.remove('show'); err.textContent = '';
+      const bmi = w / ((hCm/100) * (hCm/100));
+      let cat = '', color = '', key = '';
       if (bmi < 18.5) { cat = 'Niedowaga'; color = '#3b82f6'; key = 'under'; }
       else if (bmi < 25) { cat = 'Waga prawidłowa'; color = '#22c55e'; key = 'normal'; }
       else if (bmi < 30) { cat = 'Nadwaga'; color = '#eab308'; key = 'over'; }
       else if (bmi < 35) { cat = 'Otyłość I stopnia'; color = '#f97316'; key = 'ob1'; }
       else if (bmi < 40) { cat = 'Otyłość II stopnia'; color = '#ef4444'; key = 'ob2'; }
       else { cat = 'Otyłość III stopnia'; color = '#b91c1c'; key = 'ob3'; }
-
       document.getElementById('bmi-value').textContent = bmi.toFixed(1);
       document.getElementById('bmi-value').style.color = color;
       document.getElementById('bmi-category').textContent = cat;
       document.getElementById('bmi-category').style.color = color;
-
-      const pct = bmiToPercent(bmi);
-      const marker = document.getElementById('bmi-marker');
-      marker.style.left = pct + '%';
+      document.getElementById('bmi-marker').style.left = bmiToPercent(bmi) + '%';
       document.getElementById('bmi-marker-label').textContent = bmi.toFixed(1);
-
-      document.querySelectorAll('.legend-item').forEach(function (el) {
-        el.classList.toggle('active', el.dataset.cat === key);
-      });
-
+      document.querySelectorAll('.legend-item').forEach(el => el.classList.toggle('active', el.dataset.cat === key));
       document.getElementById('result-box').classList.add('show');
       document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
