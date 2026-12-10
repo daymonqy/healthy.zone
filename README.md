@@ -1,23 +1,26 @@
 # Kalkulatory Fitness
 
-Strona z kalkulatorami:
+Strona z osobnymi podstronami:
 
-- **Zapotrzebowanie kaloryczne** – wzór Mifflina–St Jeora + PAL
-- **Potencjał masy mięśniowej** – formuła Dr. Casey Butta
-- **BMI**
-- **Testosteron** – co obniża i co pomaga (na podstawie andrzejwalag.pl)
+| Strona | Opis |
+|--------|------|
+| [index.html](index.html) | Strona główna + menu |
+| [zapotrzebowanie.html](zapotrzebowanie.html) | Zapotrzebowanie kaloryczne (Mifflin–St Jeor) |
+| [masa-miesniowa.html](masa-miesniowa.html) | Potencjał masy mięśniowej (Casey Butt) |
+| [bmi.html](bmi.html) | Kalkulator BMI |
+| [testosteron.html](testosteron.html) | Testosteron – co obniża / co pomaga + źródła |
+
+Na każdej stronie jest lista rozwijana **Kalkulatory** z odnośnikami do pozostałych narzędzi.
 
 ## Podgląd
 
-Po włączeniu GitHub Pages strona będzie dostępna pod adresem:
+Po włączeniu GitHub Pages:
 
 **https://daymonqy.github.io/kalkulatory-fitness/**
 
 ## Włączenie GitHub Pages
 
-1. Wejdź w repozytorium → **Settings** → **Pages**
-2. W sekcji *Build and deployment* → *Source* wybierz **Deploy from a branch**
+1. Settings → **Pages**
+2. Source: **Deploy from a branch**
 3. Branch: **main**, folder: **/ (root)**
-4. Kliknij **Save**
-
-Strona powinna być aktywna w ciągu 1–2 minut.
+4. Save
