@@ -3,167 +3,543 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Testosteron – Kalkulatory Fitness</title>
+  <title>Testosteron – co go obniża i co pomaga</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    body.t-page {
+      background: #0a0a0a;
+      color: #eee;
+    }
+
+    .t-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px 64px;
+    }
+
+    .t-topnav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0 16px;
+      border-bottom: 1px solid #222;
+      margin-bottom: 48px;
+    }
+
+    .t-brand {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .t-brand span { color: #f5c518; }
+
+    .t-home-btn {
+      background: #f5c518;
+      color: #111;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+    }
+
+    /* Hero */
+    .t-hero {
+      text-align: center;
+      padding: 24px 0 56px;
+    }
+
+    .t-hero-badge {
+      display: inline-block;
+      border: 1px solid #f5c518;
+      color: #f5c518;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      margin-bottom: 28px;
+    }
+
+    .t-hero h1 {
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 18px;
+      color: #fff;
+    }
+
+    .t-hero h1 em {
+      font-style: normal;
+      color: #f5c518;
+    }
+
+    .t-hero p {
+      color: #9a9a9a;
+      font-size: 1rem;
+    }
+
+    /* Section headers */
+    .t-section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 36px 0 18px;
+    }
+
+    .t-section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .t-section-icon.down {
+      background: #2a1212;
+      color: #f87171;
+    }
+
+    .t-section-icon.up {
+      background: #122a1a;
+      color: #4ade80;
+    }
+
+    .t-section-icon.myth {
+      background: #1a1a1a;
+      color: #888;
+    }
+
+    .t-section-head h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .t-section-head p {
+      font-size: 0.85rem;
+      color: #777;
+    }
+
+    /* Factor cards */
+    .t-card {
+      background: #141414;
+      border: 1px solid #262626;
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin-bottom: 12px;
+    }
+
+    .t-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .t-card-top h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+    }
+
+    .pill {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill.bad-vh { background: #3a1515; color: #f87171; }
+    .pill.bad-h { background: #3a2015; color: #fb923c; }
+    .pill.good-vh { background: #14301c; color: #4ade80; }
+    .pill.good-h { background: #14301c; color: #4ade80; }
+    .pill.good-m { background: #1a2a14; color: #86efac; }
+
+    .t-card > p {
+      color: #b0b0b0;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .t-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #333;
+      color: #ccc;
+      background: #0f0f0f;
+    }
+
+    .tag.bad { border-color: #5a2a2a; color: #fca5a5; background: #1a1010; }
+    .tag.good { border-color: #2a5a3a; color: #86efac; background: #101a12; }
+
+    .t-src {
+      font-size: 0.78rem;
+      color: #666;
+    }
+
+    .t-src a {
+      color: #c4a035;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .t-src a:hover { color: #f5c518; }
+
+    /* Myths */
+    .t-myth {
+      background: #141414;
+      border: 1px solid #262626;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      color: #b0b0b0;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .t-myth strong { color: #ddd; }
+    .t-myth a {
+      color: #f5c518;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+
+    .t-disclaimer {
+      margin-top: 36px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #111;
+      border: 1px solid #222;
+      color: #777;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    .t-disclaimer a { color: #f5c518; }
+
+    .t-footer {
+      text-align: center;
+      margin-top: 36px;
+      color: #555;
+      font-size: 0.8rem;
+    }
+
+    .t-footer a { color: #f5c518; text-decoration: none; }
+
+    @media (max-width: 520px) {
+      .t-card-top { flex-direction: column; }
+      .pill { align-self: flex-start; }
+    }
+  </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div class="badge">PORADNIK</div>
-      <h1>Testosteron</h1>
-      <p class="subtitle">Co go obniża i co pomaga – z odnośnikami do badań</p>
+<body class="t-page">
+  <div class="t-shell">
+    <div class="t-topnav">
+      <a class="t-brand" href="index.html">kalkulatory<span>.fitness</span></a>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+        <div class="dropdown">
+          <button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
+          <div class="dropdown-menu">
+            <a href="zapotrzebowanie.html">Zapotrzebowanie kaloryczne</a>
+            <a href="masa-miesniowa.html">Potencjał masy mięśniowej</a>
+            <a href="bmi.html">Kalkulator BMI</a>
+            <a href="testosteron.html">Testosteron</a>
+          </div>
+        </div>
+        <a class="t-home-btn" href="index.html">STRONA GŁÓWNA</a>
+      </div>
+    </div>
+
+    <header class="t-hero">
+      <div class="t-hero-badge">BOOKLET OPARTY NA BADANIACH</div>
+      <h1>Testosteron –<br>co go obniża<br>i <em>co pomaga</em></h1>
+      <p>Zestawienie konkretnych danych i źródeł naukowych.</p>
     </header>
 
-    <nav class="navbar">
-      <a href="index.html" class="nav-home">Strona główna</a>
-      <div class="dropdown">
-        <button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
-        <div class="dropdown-menu">
-          <a href="zapotrzebowanie.html">Zapotrzebowanie kaloryczne</a>
-          <a href="masa-miesniowa.html">Potencjał masy mięśniowej</a>
-          <a href="bmi.html">Kalkulator BMI</a>
-          <a href="testosteron.html">Testosteron</a>
-        </div>
+    <!-- CO OBNIŻA -->
+    <div class="t-section-head">
+      <div class="t-section-icon down">↓</div>
+      <div>
+        <h2>Co obniża testosteron</h2>
+        <p>Czynniki z potwierdzeniem w literaturze naukowej</p>
       </div>
-    </nav>
+    </div>
 
-    <section class="card">
-      <h2>Testosteron – co go obniża i co pomaga</h2>
-      <p class="desc">Zestawienie czynników z potwierdzeniem w literaturze naukowej (na podstawie materiałów Andrzeja Waląga).</p>
-
-      <h3 class="section-title">Co obniża testosteron</h3>
-
-      <div class="factor">
-        <h4>Otyłość i nadmiar tkanki tłuszczowej brzusznej <span class="impact very-high">Bardzo wysoki wpływ</span></h4>
-        <p>Nadmiar tłuszczu trzewnego koreluje z niskim poziomem T. Nawet połowa otyłych mężczyzn ma klinicznie niski testosteron.</p>
-        <div class="note">~50% otyłych mężczyzn = niski T · Redukcja BF = jeden z najsilniejszych „boosterów” T</div>
-        <div class="sources">Źródła: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6950423/" target="_blank" rel="noopener">Corona G et al. Endocrine 2019</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11745839/" target="_blank" rel="noopener">Gonzales GF 2024</a></div>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Otyłość i nadmiar tkanki tłuszczowej brzusznej</h3>
+        <span class="pill bad-vh">Bardzo wysoki wpływ</span>
       </div>
-
-      <div class="factor">
-        <h4>Drastyczny deficyt kalorii i głodówka <span class="impact very-high">Bardzo wysoki wpływ</span></h4>
-        <p>Bardzo duże cięcie kalorii i głodówka mogą mocno obniżyć testosteron. Zbyt szybka redukcja działa podobnie negatywnie jak otyłość.</p>
-        <div class="note">Duże cięcie kalorii = znaczący spadek T · Głodówka = silna supresja T</div>
-        <div class="sources">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11745839/" target="_blank" rel="noopener">Gonzales GF 2024 (PMC)</a></div>
+      <p>Nadmiar tłuszczu trzewnego koreluje z niskim poziomem T. Nawet połowa otyłych mężczyzn ma klinicznie niski testosteron.</p>
+      <div class="t-tags">
+        <span class="tag bad">~50% otyłych mężczyzn = niski T</span>
+        <span class="tag bad">Redukcja BF = jeden z najsilniejszych „boosterów” T</span>
       </div>
+      <div class="t-src">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6950423/" target="_blank" rel="noopener">Corona G et al. Endocrine 2019</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11745839/" target="_blank" rel="noopener">Gonzales GF 2024</a></div>
+    </article>
 
-      <div class="factor">
-        <h4>Dieta bardzo niskotłuszczowa (< 60 g tłuszczu/dzień) <span class="impact high">Wysoki wpływ</span></h4>
-        <p>Diety niskotłuszczowe obniżają poziom testosteronu całkowitego, wolnego i DHT w porównaniu do diet o wyższej zawartości tłuszczu.</p>
-        <div class="note">Min. 60 g tłuszczu dziennie dla optymalizacji T</div>
-        <div class="sources">Źródła: <a href="https://pubmed.ncbi.nlm.nih.gov/33741447/" target="_blank" rel="noopener">Whittaker J, Wu K. 2021</a> · <a href="https://academic.oup.com/jcem/article/90/6/3550/2870596" target="_blank" rel="noopener">Dorgan JF et al. JCEM 2005</a></div>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Drastyczny deficyt kalorii i głodówka</h3>
+        <span class="pill bad-vh">Bardzo wysoki wpływ</span>
       </div>
-
-      <div class="factor">
-        <h4>Dieta śmieciowa – dużo słodyczy, przetworzone, fast food <span class="impact high">Wysoki wpływ</span></h4>
-        <p>Wzorzec żywieniowy oparty na pieczywie cukierniczym, deserach i jedzeniu na mieście znacząco zwiększa ryzyko hipogonadyzmu.</p>
-        <div class="note">~5,7× wyższe ryzyko hipogonadyzmu</div>
-        <div class="sources">Źródło: <a href="https://hub.tmu.edu.tw/en/publications/testosterone-associated-dietary-pattern-predicts-low-testosterone" target="_blank" rel="noopener">Lin Y-C et al. 2018</a></div>
+      <p>Bardzo duże cięcie kalorii i głodówka mogą mocno obniżyć testosteron. Zbyt szybka redukcja działa tak samo jak otyłość – ma bardzo negatywny wpływ na jego poziomy.</p>
+      <div class="t-tags">
+        <span class="tag bad">Duże cięcie kalorii = znaczący spadek T</span>
+        <span class="tag bad">Głodówka = silna supresja T</span>
       </div>
+      <div class="t-src">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11745839/" target="_blank" rel="noopener">Gonzales GF 2024 (PMC)</a></div>
+    </article>
 
-      <div class="factor">
-        <h4>Alkohol (regularny, w dużych dawkach) <span class="impact high">Wysoki wpływ</span></h4>
-        <p>Regularne picie w dużych ilościach negatywnie wpływa na poziom T. Okazjonalne piwo nie ma aż tak negatywnego wpływu.</p>
-        <div class="note">Szacunkowo 50–75% alkoholików ma niski T</div>
-        <div class="sources">Źródła: <a href="https://pubmed.ncbi.nlm.nih.gov/36880700/" target="_blank" rel="noopener">Pattison K et al. 2023</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6761906/" target="_blank" rel="noopener">Ricci E et al. Alcohol Res. 2019</a></div>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Dieta bardzo niskotłuszczowa (poniżej 60 g tłuszczu/dzień)</h3>
+        <span class="pill bad-h">Wysoki wpływ</span>
       </div>
-
-      <div class="factor">
-        <h4>Niedobór snu <span class="impact very-high">Bardzo wysoki wpływ</span></h4>
-        <p>Znacząca część dobowej produkcji testosteronu zachodzi podczas snu. Już jeden tydzień krótkiego snu powoduje wyraźny, mierzalny spadek T.</p>
-        <div class="note">1 tydzień po 5 h = –10–15% T · Jak postarzenie hormonalne o 10–15 lat</div>
-        <div class="sources">Źródła: <a href="https://stacks.cdc.gov/view/cdc/212252" target="_blank" rel="noopener">Leproult R, Van Cauter E. JAMA 2011</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/37452666/" target="_blank" rel="noopener">Kim Y et al. Andrology 2024</a></div>
+      <p>Diety niskotłuszczowe obniżają poziom testosteronu całkowitego, wolnego i DHT w porównaniu do diet o wyższej zawartości tłuszczu. Minimalna podaż tłuszczu dla optymalizacji poziomu T to 60 g dziennie.</p>
+      <div class="t-tags">
+        <span class="tag bad">Spadek TT, FT i DHT</span>
+        <span class="tag bad">Min. 60 g tłuszczu/dzień</span>
       </div>
+      <div class="t-src">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/33741447/" target="_blank" rel="noopener">Whittaker J, Wu K. 2021</a> · <a href="https://academic.oup.com/jcem/article/90/6/3550/2870596" target="_blank" rel="noopener">Dorgan JF et al. JCEM 2005</a></div>
+    </article>
 
-      <div class="factor">
-        <h4>Przetrenowanie <span class="impact high">Wysoki wpływ</span></h4>
-        <p>Zbyt duża objętość treningowa przy niskiej dostępności energii hamuje oś HPT i obniża T. Szczególnie widoczne u sportowców długodystansowych.</p>
-        <div class="note">Endurance athletes: 25–50% niższy T</div>
-        <div class="sources">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5988228/" target="_blank" rel="noopener">Hackney AC et al. Sports Med. 2018</a></div>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Dieta śmieciowa – dużo słodyczy, przetworzone, fast food</h3>
+        <span class="pill bad-h">Wysoki wpływ</span>
       </div>
-
-      <div class="factor">
-        <h4>Przewlekły stres <span class="impact high">Wysoki wpływ</span></h4>
-        <p>Kortyzol i testosteron to antagoniści – im wyższy chroniczny kortyzol, tym niższy T.</p>
-        <div class="note">Kortyzol bezpośrednio hamuje produkcję T</div>
-        <div class="sources">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9830570/" target="_blank" rel="noopener">Toufexis D et al. 2023</a></div>
+      <p>Wzorzec żywieniowy oparty na pieczywie cukierniczym, deserach i jedzeniu na mieście znacząco zwiększa ryzyko hipogonadyzmu.</p>
+      <div class="t-tags">
+        <span class="tag bad">~5,7× wyższe ryzyko hipogonadyzmu</span>
       </div>
+      <div class="t-src">Źródło: <a href="https://hub.tmu.edu.tw/en/publications/testosterone-associated-dietary-pattern-predicts-low-testosterone" target="_blank" rel="noopener">Lin Y-C et al. 2018</a></div>
+    </article>
 
-      <h3 class="section-title">Co pomaga</h3>
-
-      <div class="factor help">
-        <h4>Zdrowo prowadzona redukcja tkanki tłuszczowej <span class="impact very-good">Bardzo wysoki wpływ</span></h4>
-        <p>Jeden z najsilniejszych naturalnych „boosterów” T. Wzrost z 300 do 600 ng/dl realnie zmienia samopoczucie i może wspierać masę mięśniową.</p>
-        <div class="sources">Źródła: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11745839/" target="_blank" rel="noopener">Gonzales GF 2024</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6950423/" target="_blank" rel="noopener">Corona G et al. 2019</a></div>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Alkohol (regularny, w dużych dawkach)</h3>
+        <span class="pill bad-h">Wysoki wpływ</span>
       </div>
-
-      <div class="factor help">
-        <h4>Tłuszcz w diecie – min. 60 g dziennie <span class="impact good">Wysoki wpływ</span></h4>
-        <p>Czerwone mięso, jajka, tłuszcze nasycone są istotne. Testosteron produkowany jest z cholesterolu.</p>
-        <div class="sources">Źródła: <a href="https://pubmed.ncbi.nlm.nih.gov/33741447/" target="_blank" rel="noopener">Whittaker J, Wu K. 2021</a> · <a href="https://academic.oup.com/jcem/article/90/6/3550/2870596" target="_blank" rel="noopener">Dorgan JF et al. 2005</a></div>
+      <p>Regularne picie w dużych ilościach negatywnie wpływa na poziom T. Okazjonalne piwo nie ma aż tak negatywnego wpływu – ale stanowczo nie działa pozytywnie.</p>
+      <div class="t-tags">
+        <span class="tag bad">220 g etanolu/dzień = spadek T po 5 dniach</span>
+        <span class="tag bad">Szacunkowo 50–75% alkoholików ma niski T</span>
       </div>
+      <div class="t-src">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/36880700/" target="_blank" rel="noopener">Pattison K et al. 2023</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6761906/" target="_blank" rel="noopener">Ricci E et al. 2019</a></div>
+    </article>
 
-      <div class="factor help">
-        <h4>Sen – 7,5–9 h, stałe godziny <span class="impact very-good">Największa dźwignia</span></h4>
-        <p>Stałe godziny snu, ciemność, chłód w sypialni i brak fragmentacji snu – warunki dla prawidłowej nocnej produkcji T.</p>
-        <div class="sources">Źródła: <a href="https://stacks.cdc.gov/view/cdc/212252" target="_blank" rel="noopener">Leproult, Van Cauter. JAMA 2011</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/37452666/" target="_blank" rel="noopener">Kim Y et al. 2024</a></div>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Niedobór snu</h3>
+        <span class="pill bad-vh">Bardzo wysoki wpływ</span>
       </div>
-
-      <div class="factor help">
-        <h4>Trening siłowy <span class="impact good">Wysoki wpływ</span></h4>
-        <p>Umiarkowanie-wysoka intensywność, odpowiednio dopasowana objętość. Bez chronicznego przetrenowania i głębokiego deficytu kalorii.</p>
-        <div class="sources">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/25157657/" target="_blank" rel="noopener">Hayes LD et al. Sports Med. 2013</a></div>
+      <p>Znacząca część dobowej produkcji testosteronu zachodzi podczas snu. Już jeden tydzień krótkiego snu powoduje wyraźny, mierzalny spadek T.</p>
+      <div class="t-tags">
+        <span class="tag bad">1 tydzień po 5 h = –10–15% T</span>
+        <span class="tag bad">Jak postarzenie hormonalne o 10–15 lat</span>
       </div>
+      <div class="t-src">Źródło: <a href="https://stacks.cdc.gov/view/cdc/212252" target="_blank" rel="noopener">Leproult R, Van Cauter E. JAMA 2011</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/37452666/" target="_blank" rel="noopener">Kim Y et al. 2024</a></div>
+    </article>
 
-      <div class="factor help">
-        <h4>Cynk (przy niedoborze)</h4>
-        <p>Niedobór = spadek T nawet o 70%. Źródła: ostrygi, czerwone mięso, żółtka, pestki dyni.</p>
-        <div class="sources">Źródła: <a href="https://pubmed.ncbi.nlm.nih.gov/8875519/" target="_blank" rel="noopener">Prasad AS et al. 1996</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/36577241/" target="_blank" rel="noopener">Huerga de la Fuente et al. 2023</a></div>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Przetrenowanie</h3>
+        <span class="pill bad-h">Wysoki wpływ</span>
       </div>
-
-      <div class="factor help">
-        <h4>Witamina D (przy niedoborze)</h4>
-        <p>Efekt suplementacji widoczny głównie przy wyrównaniu niedoboru. Sprawdź poziom badaniami przed suplementacją.</p>
-        <div class="sources">Źródła: <a href="https://pubmed.ncbi.nlm.nih.gov/21154195/" target="_blank" rel="noopener">Pilz S et al. 2011</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11506788/" target="_blank" rel="noopener">Savastano S et al. 2024</a></div>
+      <p>Zbyt duża objętość treningowa przy niskiej dostępności energii hamuje oś HPT i obniża T. Dotyczy każdej aktywności fizycznej – nie tylko siłowni. Szczególnie widoczne u sportowców długodystansowych.</p>
+      <div class="t-tags">
+        <span class="tag bad">Endurance athletes: 25–50% niższy T</span>
+        <span class="tag bad">40% ma biochemicznie niski T</span>
       </div>
+      <div class="t-src">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5988228/" target="_blank" rel="noopener">Hackney AC et al. Sports Med. 2018</a></div>
+    </article>
 
-      <div class="factor help">
-        <h4>Magnez (przy niedoborze)</h4>
-        <p>Szczególnie istotny u trenujących. Suplementacja przy niedoborze podnosi FT i TT. Źródła: kakao, orzechy, zielone warzywa liściaste.</p>
-        <div class="sources">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/20352370/" target="_blank" rel="noopener">Cinar V et al. 2011</a></div>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Przewlekły stres</h3>
+        <span class="pill bad-h">Wysoki wpływ</span>
       </div>
-
-      <div class="factor help">
-        <h4>Ashwagandha <span class="impact good">Najlepiej udokumentowany suplement</span></h4>
-        <p>~10–20% wzrost T w badaniach RCT (szczególnie u mężczyzn ze stresem / suboptymalnym T). Typowa dawka: 300–600 mg/d ekstraktu standaryzowanego.</p>
-        <div class="sources">Źródła: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4658772/" target="_blank" rel="noopener">Wankhede S et al. 2015</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6438434/" target="_blank" rel="noopener">Smith SJ et al. 2019</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3136684/" target="_blank" rel="noopener">Ahmad MK et al. 2010</a></div>
+      <p>Kortyzol i testosteron to antagoniści – im wyższy chroniczny kortyzol, tym niższy T. Im większe pole pod krzywą kortyzolu, tym większa supresja.</p>
+      <div class="t-tags">
+        <span class="tag bad">Kortyzol bezpośrednio hamuje produkcję T</span>
       </div>
+      <div class="t-src">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9830570/" target="_blank" rel="noopener">Toufexis D et al. 2023</a></div>
+    </article>
 
-      <div class="factor help">
-        <h4>Wzorzec śródziemnomorski <span class="impact good">Umiarkowany wpływ</span></h4>
-        <p>Pełnowartościowe produkty, zdrowe tłuszcze, antyoksydanty – przyjazny testosteronowi wzorzec żywieniowy.</p>
-        <div class="sources">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10689274/" target="_blank" rel="noopener">Esposito K et al. 2023</a></div>
+    <!-- CO POMAGA -->
+    <div class="t-section-head">
+      <div class="t-section-icon up">↑</div>
+      <div>
+        <h2>Co pomaga</h2>
+        <p>Czynniki z potwierdzeniem w literaturze naukowej</p>
       </div>
+    </div>
 
-      <h3 class="section-title">Mity</h3>
-      <div class="myth">
-        <strong>Soja obniża testosteron</strong> – mit. Metaanalizy nie wykazują wpływu soi ani izoflawonów na T u mężczyzn.<br>
-        <a href="https://experts.umn.edu/en/publications/clinical-studies-show-no-effects-of-soy-protein-or-isoflavones-on/" target="_blank" rel="noopener">Hamilton-Reeves JM et al. 2010 →</a>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Zdrowo prowadzona redukcja tkanki tłuszczowej</h3>
+        <span class="pill good-vh">Bardzo wysoki wpływ</span>
       </div>
-      <div class="myth"><strong>Tribulus terrestris podnosi testosteron</strong> – brak potwierdzenia w rzetelnych badaniach klinicznych.</div>
-      <div class="myth"><strong>Horny Goat Weed podnosi testosteron</strong> – brak potwierdzenia u ludzi.</div>
-      <div class="myth"><strong>300 ng/dl to „normalny” poziom</strong> – to poziom kojarzony z hipogonadyzmem. Wzrost z 300 do 600 ng/dl realnie zmienia samopoczucie.</div>
-
-      <div class="disclaimer">
-        <strong>Zastrzeżenie medyczne.</strong> Treści mają charakter wyłącznie edukacyjny. Nie stanowią porady medycznej ani dietetycznej i nie zastępują konsultacji z lekarzem. Przed wprowadzeniem zmian w diecie, suplementacji lub treningu skonsultuj się ze specjalistą.
-        <br><br>
-        Źródło inspiracji: <a href="https://www.andrzejwalag.pl/testosteron" target="_blank" rel="noopener">andrzejwalag.pl/testosteron</a>
+      <p>Jeden z najsilniejszych naturalnych „boosterów” T. Wzrost z 300 do 600 ng/dl zmienia samopoczucie i może mieć pozytywny wpływ na masę mięśniową.</p>
+      <div class="t-tags">
+        <span class="tag good">300 ng/dl = hipogonadyzm</span>
+        <span class="tag good">300 → 600 ng/dl = realna zmiana</span>
       </div>
-    </section>
+      <div class="t-src">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11745839/" target="_blank" rel="noopener">Gonzales GF 2024</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6950423/" target="_blank" rel="noopener">Corona G et al. 2019</a></div>
+    </article>
 
-    <footer>
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Tłuszcz w diecie – min. 60 g dziennie</h3>
+        <span class="pill good-h">Wysoki wpływ</span>
+      </div>
+      <p>Jeśli dostarczasz min. 60 g tłuszczu dziennie i dbasz o odpowiednią proporcję kwasów tłuszczowych, czerpiesz większość korzyści z udziału tłuszczu w diecie. Tłuszcze nasycone są istotne. Czerwone mięso, jajka.</p>
+      <div class="t-tags">
+        <span class="tag good">Min. 60 g tłuszczu/dzień</span>
+        <span class="tag good">Tłuszcze nasycone są istotne</span>
+        <span class="tag good">Czerwone mięso, jajka</span>
+      </div>
+      <div class="t-src">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/33741447/" target="_blank" rel="noopener">Whittaker J, Wu K. 2021</a> · <a href="https://academic.oup.com/jcem/article/90/6/3550/2870596" target="_blank" rel="noopener">Dorgan JF et al. 2005</a></div>
+    </article>
+
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Sen – 7,5–9 h, stałe godziny</h3>
+        <span class="pill good-vh">Największa dźwignia</span>
+      </div>
+      <p>Stałe godziny snu, ciemność, chłód w sypialni i brak fragmentacji snu – to warunki dla prawidłowej nocnej produkcji T.</p>
+      <div class="t-tags">
+        <span class="tag good">7,5–9 h optymalnie</span>
+        <span class="tag good">Maks. 1 h różnicy między dniami</span>
+      </div>
+      <div class="t-src">Źródło: <a href="https://stacks.cdc.gov/view/cdc/212252" target="_blank" rel="noopener">Leproult, Van Cauter. JAMA 2011</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/37452666/" target="_blank" rel="noopener">Kim Y et al. 2024</a></div>
+    </article>
+
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Trening siłowy</h3>
+        <span class="pill good-h">Wysoki wpływ</span>
+      </div>
+      <p>Umiarkowanie-wysoka intensywność, odpowiednio dopasowana objętość. Bez chronicznego przetrenowania i głębokiego deficytu kalorii w tle.</p>
+      <div class="t-tags">
+        <span class="tag good">Sesje 60–90 min z odpowiednią objętością</span>
+        <span class="tag good">Planowane roztrenowania/deloady lub autoregulacja</span>
+      </div>
+      <div class="t-src">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/25157657/" target="_blank" rel="noopener">Hayes LD et al. Sports Med. 2013</a></div>
+    </article>
+
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Cynk (przy niedoborze)</h3>
+        <span class="pill good-vh">Krytycznie wysoki wpływ przy niedoborze</span>
+      </div>
+      <p>Cynk pomaga w utrzymaniu prawidłowego poziomu testosteronu. Działa przede wszystkim przy niedoborze – nie „przebije sufitu” u zdrowego. Szczególnie narażeni są sportowcy i osoby na diecie roślinnej.</p>
+      <div class="t-tags">
+        <span class="tag good">Niedobór = spadek T nawet o 70%</span>
+        <span class="tag good">Ostrygi, czerwone mięso, żółtka, pestki dyni</span>
+      </div>
+      <div class="t-src">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/8875519/" target="_blank" rel="noopener">Prasad AS et al. 1996</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/36577241/" target="_blank" rel="noopener">Huerga de la Fuente et al. 2023</a></div>
+    </article>
+
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Witamina D (przy niedoborze)</h3>
+        <span class="pill good-m">Umiarkowany wpływ przy niedoborze</span>
+      </div>
+      <p>Odpowiedni poziom witaminy D koreluje z wyższym T. Efekt suplementacji jest widoczny głównie przy wyrównaniu niedoboru. Sprawdź poziom badaniami przed suplementacją.</p>
+      <div class="t-tags">
+        <span class="tag good">Wzrost TT przy wyrównaniu deficytu</span>
+        <span class="tag good">Dawka dopasowana pod wynik badań</span>
+      </div>
+      <div class="t-src">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/21154195/" target="_blank" rel="noopener">Pilz S et al. 2011</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11506788/" target="_blank" rel="noopener">Savastano S et al. 2024</a></div>
+    </article>
+
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Magnez (przy niedoborze)</h3>
+        <span class="pill good-m">Umiarkowany wpływ</span>
+      </div>
+      <p>Szczególnie istotny u trenujących. Suplementacja przy niedoborze podnosi zarówno testosteron wolny, jak i całkowity.</p>
+      <div class="t-tags">
+        <span class="tag good">4 tygodnie 10 mg/kg/dzień = wzrost FT i TT</span>
+        <span class="tag good">Kakao, orzechy, zielone warzywa liściaste</span>
+      </div>
+      <div class="t-src">Źródło: <a href="https://pubmed.ncbi.nlm.nih.gov/20352370/" target="_blank" rel="noopener">Cinar V et al. 2011</a></div>
+    </article>
+
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Ashwagandha</h3>
+        <span class="pill good-h">Najlepiej udokumentowany suplement</span>
+      </div>
+      <p>Kilka RCT i przegląd systematyczny potwierdzają, że ashwagandha umiarkowanie podnosi testosteron u mężczyzn – typowo o ~10–20% lub ~80–100 ng/dl. Efekt najczęściej u mężczyzn ze stresem, suboptymalnym T i trenujących siłowo.</p>
+      <div class="t-tags">
+        <span class="tag good">~10–20% wzrost T w RCT</span>
+        <span class="tag good">Dawka: 300–600 mg/d ekstraktu</span>
+      </div>
+      <div class="t-src">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4658772/" target="_blank" rel="noopener">Wankhede S et al. 2015</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6438434/" target="_blank" rel="noopener">Smith SJ et al. 2019</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3136684/" target="_blank" rel="noopener">Ahmad MK et al. 2010</a></div>
+    </article>
+
+    <article class="t-card">
+      <div class="t-card-top">
+        <h3>Wzorzec śródziemnomorski</h3>
+        <span class="pill good-m">Umiarkowany wpływ</span>
+      </div>
+      <p>Pełnowartościowe produkty, zdrowe tłuszcze, antyoksydanty, bez drastycznego cięcia kalorii. Przyjazny testosteronowi wzorzec żywieniowy.</p>
+      <div class="t-tags">
+        <span class="tag good">Wzrost TT i poprawa jakości nasienia</span>
+      </div>
+      <div class="t-src">Źródło: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10689274/" target="_blank" rel="noopener">Esposito K et al. 2023</a></div>
+    </article>
+
+    <!-- MITY -->
+    <div class="t-section-head">
+      <div class="t-section-icon myth">✕</div>
+      <div>
+        <h2>Mity i nieporozumienia</h2>
+        <p>Popularne przekonania bez potwierdzenia w badaniach</p>
+      </div>
+    </div>
+
+    <div class="t-myth">
+      <strong>Soja obniża testosteron.</strong> Mit. Metaanalizy nie wykazują wpływu soi ani izoflawonów na T, FT, SHBG ani estrogeny u mężczyzn.<br>
+      <a href="https://experts.umn.edu/en/publications/clinical-studies-show-no-effects-of-soy-protein-or-isoflavones-on/" target="_blank" rel="noopener">Hamilton-Reeves JM et al. 2010 →</a>
+    </div>
+    <div class="t-myth"><strong>Tribulus terrestris podnosi testosteron.</strong> Brak potwierdzenia w rzetelnych badaniach klinicznych.</div>
+    <div class="t-myth"><strong>Horny Goat Weed (Epimedium) podnosi testosteron.</strong> Brak potwierdzenia u ludzi.</div>
+    <div class="t-myth"><strong>300 ng/dl to „normalny” poziom T.</strong> To poziom kojarzony z hipogonadyzmem. Wzrost z 300 do 600 ng/dl realnie zmienia samopoczucie i sylwetkę.</div>
+    <div class="t-myth"><strong>Konkretne „super-produkty” podnoszą T.</strong> Jedzenie wpływa na testosteron pośrednio – przez kompozycję ciała, a nie przez bezpośrednie działanie składników.</div>
+
+    <div class="t-disclaimer">
+      <strong style="color:#aaa">Zastrzeżenie medyczne.</strong> Treści mają charakter wyłącznie edukacyjny. Nie stanowią porady medycznej, diagnostycznej ani dietetycznej i nie zastępują konsultacji z lekarzem lub innym uprawnionym specjalistą. Przed zmianami w diecie, suplementacji lub treningu skonsultuj się ze specjalistą.<br><br>
+      Układ i treści na podstawie: <a href="https://www.andrzejwalag.pl/testosteron" target="_blank" rel="noopener">andrzejwalag.pl/testosteron</a>
+    </div>
+
+    <div class="t-footer">
       <a href="index.html">← Strona główna</a> · Kalkulatory Fitness
-    </footer>
+    </div>
   </div>
   <script src="nav.js"></script>
 </body>
