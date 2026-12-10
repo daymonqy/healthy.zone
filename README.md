@@ -16,7 +16,7 @@ Na każdej stronie jest lista rozwijana **Kalkulatory** z odnośnikami do pozost
 
 Po włączeniu GitHub Pages:
 
-**https://daymonqy.github.io/kalkulatory-fitness/**
+**https://daymonqy.github.io/healthy.zone/**
 
 ## Włączenie GitHub Pages
 
