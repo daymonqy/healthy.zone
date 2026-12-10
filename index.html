@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulatory Fitness – Zapotrzebowanie, Masa Mięśniowa, BMI, Testosteron</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --input: #252525;
+      --border: #333;
+      --text: #ffffff;
+      --muted: #a0a0a0;
+      --accent: #f5c518;
+      --accent-hover: #e0b000;
+      --success: #4ade80;
+      --danger: #f87171;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #000;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+
+    nav a {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    nav a:hover, nav a.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .card .desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-option {
+      flex: 1;
+      min-width: 100px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 10px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .btn-option:hover {
+      border-color: #555;
+    }
+
+    .btn-option.active {
+      border-color: var(--accent);
+      background: rgba(245, 197, 24, 0.12);
+      color: var(--accent);
+    }
+
+    .inputs-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .pal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-calc {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.15s;
+    }
+
+    .btn-calc:hover {
+      background: var(--accent-hover);
+    }
+
+    .result {
+      margin-top: 22px;
+      padding: 18px;
+      background: rgba(245, 197, 24, 0.08);
+      border: 1px solid rgba(245, 197, 24, 0.25);
+      border-radius: 12px;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .result-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .result-details {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Testosterone section */
+    .section-title {
+      font-size: 1.1rem;
+      margin: 28px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .factor {
+      background: var(--input);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--danger);
+    }
+
+    .factor.help {
+      border-left-color: var(--success);
+    }
+
+    .factor h4 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .impact {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .impact.high { background: rgba(248, 113, 113, 0.2); color: var(--danger); }
+    .impact.very-high { background: rgba(248, 113, 113, 0.35); color: #ff6b6b; }
+    .impact.good { background: rgba(74, 222, 128, 0.2); color: var(--success); }
+    .impact.very-good { background: rgba(74, 222, 128, 0.35); color: #22c55e; }
+
+    .factor p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .factor .note {
+      font-size: 0.85rem;
+      color: #ccc;
+    }
+
+    .myth {
+      background: var(--input);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border-left: 4px solid #666;
+    }
+
+    .myth strong {
+      color: #aaa;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .disclaimer {
+      font-size: 0.8rem;
+      color: #777;
+      margin-top: 20px;
+      padding: 14px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.5rem; }
+      .pal-grid { grid-template-columns: repeat(3, 1fr); }
+      .btn-option { min-width: 80px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">KALKULATORY</div>
+      <h1>Kalkulatory Fitness</h1>
+      <p class="subtitle">Zapotrzebowanie kaloryczne • Potencjał masy mięśniowej • BMI • Testosteron</p>
+    </header>
+
+    <nav>
+      <a href="#kcal" class="nav-link active">Zapotrzebowanie</a>
+      <a href="#muscle" class="nav-link">Masa mięśniowa</a>
+      <a href="#bmi" class="nav-link">BMI</a>
+      <a href="#testo" class="nav-link">Testosteron</a>
+    </nav>
+
+    <!-- KCAL CALCULATOR -->
+    <section id="kcal" class="card">
+      <h2>Oblicz swoje zapotrzebowanie kaloryczne</h2>
+      <p class="desc">Wpisz dane – obliczę Twoje dzienne zapotrzebowanie wzorem Mifflina–St Jeora.</p>
+
+      <div class="form-group">
+        <label>Płeć</label>
+        <div class="btn-group">
+          <button type="button" class="btn-option active" data-sex="male" onclick="setSex(this)">Mężczyzna</button>
+          <button type="button" class="btn-option" data-sex="female" onclick="setSex(this)">Kobieta</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="inputs-row">
+          <div>
+            <label>Wiek</label>
+            <input type="number" id="age" value="25" min="15" max="100">
+          </div>
+          <div>
+            <label>Wzrost (cm)</label>
+            <input type="number" id="height" value="180" min="120" max="230">
+          </div>
+          <div>
+            <label>Waga (kg)</label>
+            <input type="number" id="weight" value="80" min="30" max="250">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Poziom aktywności (PAL)</label>
+        <div class="pal-grid">
+          <button type="button" class="btn-option" data-pal="1.2" onclick="setPal(this)">1.2</button>
+          <button type="button" class="btn-option" data-pal="1.3" onclick="setPal(this)">1.3</button>
+          <button type="button" class="btn-option" data-pal="1.4" onclick="setPal(this)">1.4</button>
+          <button type="button" class="btn-option" data-pal="1.5" onclick="setPal(this)">1.5</button>
+          <button type="button" class="btn-option active" data-pal="1.6" onclick="setPal(this)">1.6</button>
+          <button type="button" class="btn-option" data-pal="1.7" onclick="setPal(this)">1.7</button>
+          <button type="button" class="btn-option" data-pal="1.8" onclick="setPal(this)">1.8</button>
+          <button type="button" class="btn-option" data-pal="1.9" onclick="setPal(this)">1.9</button>
+          <button type="button" class="btn-option" data-pal="2.0" onclick="setPal(this)">2.0</button>
+        </div>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:8px;">1.2 = siedzący · 1.4–1.5 = lekka aktywność · 1.6–1.7 = umiarkowana · 1.8–2.0 = bardzo aktywny</p>
+      </div>
+
+      <button class="btn-calc" onclick="calcKcal()">Oblicz zapotrzebowanie</button>
+
+      <div id="kcal-result" class="result">
+        <div class="result-value" id="kcal-value">–</div>
+        <div class="result-label">kcal / dzień (TDEE)</div>
+        <div class="result-details" id="kcal-details"></div>
+      </div>
+    </section>
+
+    <!-- MUSCLE POTENTIAL -->
+    <section id="muscle" class="card">
+      <h2>Potencjał przyrostu masy mięśniowej</h2>
+      <p class="desc">Formuła Dr. Casey Butta – szacunkowy maksymalny potencjał lean mass u naturalnego trenującego.</p>
+
+      <div class="form-group">
+        <div class="inputs-row">
+          <div>
+            <label>Wzrost (cm)</label>
+            <input type="number" id="m-height" value="180" min="140" max="220">
+          </div>
+          <div>
+            <label>Nadgarstek (cm)</label>
+            <input type="number" id="m-wrist" value="17.5" min="12" max="25" step="0.1">
+          </div>
+          <div>
+            <label>Kostka (cm)</label>
+            <input type="number" id="m-ankle" value="22" min="15" max="35" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Docelowy % tłuszczu</label>
+        <input type="number" id="m-bf" value="10" min="5" max="20" step="0.5" style="max-width:140px">
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Typowy zakres w formule Butta: 8–12%</p>
+      </div>
+
+      <button class="btn-calc" onclick="calcMuscle()">Oblicz potencjał</button>
+
+      <div id="muscle-result" class="result">
+        <div class="result-value" id="muscle-value">–</div>
+        <div class="result-label">kg lean mass (maks.)</div>
+        <div class="result-details" id="muscle-details"></div>
+      </div>
+    </section>
+
+    <!-- BMI -->
+    <section id="bmi" class="card">
+      <h2>Kalkulator BMI</h2>
+      <p class="desc">Wskaźnik masy ciała – szybka orientacyjna ocena.</p>
+
+      <div class="form-group">
+        <div class="inputs-row">
+          <div>
+            <label>Wzrost (cm)</label>
+            <input type="number" id="bmi-height" value="180" min="120" max="230">
+          </div>
+          <div>
+            <label>Waga (kg)</label>
+            <input type="number" id="bmi-weight" value="80" min="30" max="250">
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-calc" onclick="calcBmi()">Oblicz BMI</button>
+
+      <div id="bmi-result" class="result">
+        <div class="result-value" id="bmi-value">–</div>
+        <div class="result-label" id="bmi-category">–</div>
+        <div class="result-details" id="bmi-details"></div>
+      </div>
+    </section>
+
+    <!-- TESTOSTERONE -->
+    <section id="testo" class="card">
+      <h2>Testosteron – co go obniża i co pomaga</h2>
+      <p class="desc">Zestawienie czynników z potwierdzeniem w literaturze naukowej (na podstawie materiałów Andrzeja Waląga).</p>
+
+      <h3 class="section-title">Co obniża testosteron</h3>
+
+      <div class="factor">
+        <h4>Otyłość i nadmiar tkanki tłuszczowej brzusznej <span class="impact very-high">Bardzo wysoki wpływ</span></h4>
+        <p>Nadmiar tłuszczu trzewnego koreluje z niskim poziomem T. Nawet połowa otyłych mężczyzn ma klinicznie niski testosteron.</p>
+        <div class="note">~50% otyłych mężczyzn = niski T · Redukcja BF = jeden z najsilniejszych „boosterów” T</div>
+      </div>
+
+      <div class="factor">
+        <h4>Drastyczny deficyt kalorii i głodówka <span class="impact very-high">Bardzo wysoki wpływ</span></h4>
+        <p>Bardzo duże cięcie kalorii i głodówka mogą mocno obniżyć testosteron. Zbyt szybka redukcja działa podobnie negatywnie jak otyłość.</p>
+        <div class="note">Duże cięcie kalorii = znaczący spadek T · Głodówka = silna supresja T</div>
+      </div>
+
+      <div class="factor">
+        <h4>Dieta bardzo niskotłuszczowa (< 60 g tłuszczu/dzień) <span class="impact high">Wysoki wpływ</span></h4>
+        <p>Diety niskotłuszczowe obniżają poziom testosteronu całkowitego, wolnego i DHT w porównaniu do diet o wyższej zawartości tłuszczu.</p>
+        <div class="note">Min. 60 g tłuszczu dziennie dla optymalizacji T</div>
+      </div>
+
+      <div class="factor">
+        <h4>Dieta śmieciowa – dużo słodyczy, przetworzone, fast food <span class="impact high">Wysoki wpływ</span></h4>
+        <p>Wzorzec żywieniowy oparty na pieczywie cukierniczym, deserach i jedzeniu na mieście znacząco zwiększa ryzyko hipogonadyzmu.</p>
+        <div class="note">~5,7× wyższe ryzyko hipogonadyzmu</div>
+      </div>
+
+      <div class="factor">
+        <h4>Alkohol (regularny, w dużych dawkach) <span class="impact high">Wysoki wpływ</span></h4>
+        <p>Regularne picie w dużych ilościach negatywnie wpływa na poziom T. Okazjonalne piwo nie ma aż tak negatywnego wpływu.</p>
+        <div class="note">Szacunkowo 50–75% alkoholików ma niski T</div>
+      </div>
+
+      <div class="factor">
+        <h4>Niedobór snu <span class="impact very-high">Bardzo wysoki wpływ</span></h4>
+        <p>Znacząca część dobowej produkcji testosteronu zachodzi podczas snu. Już jeden tydzień krótkiego snu powoduje wyraźny, mierzalny spadek T.</p>
+        <div class="note">1 tydzień po 5 h = –10–15% T · Jak postarzenie hormonalne o 10–15 lat</div>
+      </div>
+
+      <div class="factor">
+        <h4>Przetrenowanie <span class="impact high">Wysoki wpływ</span></h4>
+        <p>Zbyt duża objętość treningowa przy niskiej dostępności energii hamuje oś HPT i obniża T. Szczególnie widoczne u sportowców długodystansowych.</p>
+        <div class="note">Endurance athletes: 25–50% niższy T</div>
+      </div>
+
+      <div class="factor">
+        <h4>Przewlekły stres <span class="impact high">Wysoki wpływ</span></h4>
+        <p>Kortyzol i testosteron to antagoniści – im wyższy chroniczny kortyzol, tym niższy T.</p>
+        <div class="note">Kortyzol bezpośrednio hamuje produkcję T</div>
+      </div>
+
+      <h3 class="section-title">Co pomaga</h3>
+
+      <div class="factor help">
+        <h4>Zdrowo prowadzona redukcja tkanki tłuszczowej <span class="impact very-good">Bardzo wysoki wpływ</span></h4>
+        <p>Jeden z najsilniejszych naturalnych „boosterów” T. Wzrost z 300 do 600 ng/dl realnie zmienia samopoczucie i może wspierać masę mięśniową.</p>
+      </div>
+
+      <div class="factor help">
+        <h4>Tłuszcz w diecie – min. 60 g dziennie <span class="impact good">Wysoki wpływ</span></h4>
+        <p>Czerwone mięso, jajka, tłuszcze nasycone są istotne. Testosteron produkowany jest z cholesterolu.</p>
+      </div>
+
+      <div class="factor help">
+        <h4>Sen – 7,5–9 h, stałe godziny <span class="impact very-good">Największa dźwignia</span></h4>
+        <p>Stałe godziny snu, ciemność, chłód w sypialni i brak fragmentacji snu – warunki dla prawidłowej nocnej produkcji T.</p>
+      </div>
+
+      <div class="factor help">
+        <h4>Trening siłowy <span class="impact good">Wysoki wpływ</span></h4>
+        <p>Umiarkowanie-wysoka intensywność, odpowiednio dopasowana objętość. Bez chronicznego przetrenowania i głębokiego deficytu kalorii.</p>
+      </div>
+
+      <div class="factor help">
+        <h4>Cynk, witamina D, magnez (przy niedoborze)</h4>
+        <p>Efekt widoczny głównie przy wyrównaniu niedoboru. Sprawdź poziom badaniami przed suplementacją. Źródła: ostrygi, czerwone mięso, żółtka, pestki dyni, kakao, orzechy, zielone warzywa.</p>
+      </div>
+
+      <div class="factor help">
+        <h4>Ashwagandha <span class="impact good">Najlepiej udokumentowany suplement</span></h4>
+        <p>~10–20% wzrost T w badaniach RCT (szczególnie u mężczyzn ze stresem / suboptymalnym T). Typowa dawka: 300–600 mg/d ekstraktu standaryzowanego.</p>
+      </div>
+
+      <div class="factor help">
+        <h4>Wzorzec śródziemnomorski <span class="impact good">Umiarkowany wpływ</span></h4>
+        <p>Pełnowartościowe produkty, zdrowe tłuszcze, antyoksydanty – przyjazny testosteronowi wzorzec żywieniowy.</p>
+      </div>
+
+      <h3 class="section-title">Mity</h3>
+      <div class="myth"><strong>Soja obniża testosteron</strong> – mit. Metaanalizy nie wykazują wpływu soi ani izoflawonów na T u mężczyzn.</div>
+      <div class="myth"><strong>Tribulus terrestris podnosi testosteron</strong> – brak potwierdzenia w rzetelnych badaniach klinicznych.</div>
+      <div class="myth"><strong>Horny Goat Weed podnosi testosteron</strong> – brak potwierdzenia u ludzi.</div>
+      <div class="myth"><strong>300 ng/dl to „normalny” poziom</strong> – to poziom kojarzony z hipogonadyzmem. Wzrost z 300 do 600 ng/dl realnie zmienia samopoczucie.</div>
+
+      <div class="disclaimer">
+        <strong>Zastrzeżenie medyczne.</strong> Treści mają charakter wyłącznie edukacyjny. Nie stanowią porady medycznej ani dietetycznej i nie zastępują konsultacji z lekarzem. Przed wprowadzeniem zmian w diecie, suplementacji lub treningu skonsultuj się ze specjalistą.
+        <br><br>
+        Źródło inspiracji: <a href="https://www.andrzejwalag.pl/testosteron" target="_blank" rel="noopener">andrzejwalag.pl/testosteron</a>
+      </div>
+    </section>
+
+    <footer>
+      Kalkulatory Fitness · GitHub Pages<br>
+      Formuły: Mifflin–St Jeor · Dr. Casey Butt
+    </footer>
+  </div>
+
+  <script>
+    let sex = 'male';
+    let pal = 1.6;
+
+    function setSex(btn) {
+      document.querySelectorAll('[data-sex]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      sex = btn.dataset.sex;
+    }
+
+    function setPal(btn) {
+      document.querySelectorAll('[data-pal]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      pal = parseFloat(btn.dataset.pal);
+    }
+
+    function calcKcal() {
+      const age = parseFloat(document.getElementById('age').value);
+      const h = parseFloat(document.getElementById('height').value);
+      const w = parseFloat(document.getElementById('weight').value);
+
+      if (!age || !h || !w) return;
+
+      // Mifflin-St Jeor
+      let bmr = 10 * w + 6.25 * h - 5 * age;
+      bmr = sex === 'male' ? bmr + 5 : bmr - 161;
+
+      const tdee = Math.round(bmr * pal);
+
+      document.getElementById('kcal-value').textContent = tdee.toLocaleString('pl-PL');
+      document.getElementById('kcal-details').innerHTML =
+        `BMR (Mifflin–St Jeor): <strong>${Math.round(bmr)} kcal</strong><br>` +
+        `Mnożnik aktywności (PAL ${pal}): ×${pal}<br>` +
+        `Utrzymanie masy ≈ ${tdee} kcal · Redukcja ≈ ${tdee - 300}–${tdee - 500} kcal · Masa ≈ ${tdee + 200}–${tdee + 400} kcal`;
+      document.getElementById('kcal-result').classList.add('show');
+    }
+
+    function calcMuscle() {
+      const hCm = parseFloat(document.getElementById('m-height').value);
+      const wCm = parseFloat(document.getElementById('m-wrist').value);
+      const aCm = parseFloat(document.getElementById('m-ankle').value);
+      const bf = parseFloat(document.getElementById('m-bf').value);
+
+      if (!hCm || !wCm || !aCm || !bf) return;
+
+      // Convert to inches
+      const H = hCm / 2.54;
+      const W = wCm / 2.54;
+      const A = aCm / 2.54;
+
+      // Casey Butt formula (lbs)
+      // LBM = H^1.5 × (√W / 22.667 + √A / 17.0104) × (BF / 224 + 1)
+      const lbmLbs = Math.pow(H, 1.5) * (Math.sqrt(W) / 22.667 + Math.sqrt(A) / 17.0104) * (bf / 224 + 1);
+      const lbmKg = lbmLbs * 0.453592;
+      const realisticKg = lbmKg * 0.95;
+      const totalWeight = lbmKg / (1 - bf / 100);
+
+      document.getElementById('muscle-value').textContent = lbmKg.toFixed(1);
+      document.getElementById('muscle-details').innerHTML =
+        `Realistyczny cel (~95%): <strong>${realisticKg.toFixed(1)} kg</strong> lean mass<br>` +
+        `Przy ${bf}% BF całkowita masa ciała ≈ <strong>${totalWeight.toFixed(1)} kg</strong><br>` +
+        `Pomiar: nadgarstek po stronie dłoni (za kostką), kostka w najwęższym punkcie.`;
+      document.getElementById('muscle-result').classList.add('show');
+    }
+
+    function calcBmi() {
+      const h = parseFloat(document.getElementById('bmi-height').value) / 100;
+      const w = parseFloat(document.getElementById('bmi-weight').value);
+
+      if (!h || !w) return;
+
+      const bmi = w / (h * h);
+      let cat = '';
+      let color = '';
+
+      if (bmi < 18.5) { cat = 'Niedowaga'; color = '#60a5fa'; }
+      else if (bmi < 25) { cat = 'Waga prawidłowa'; color = '#4ade80'; }
+      else if (bmi < 30) { cat = 'Nadwaga'; color = '#fbbf24'; }
+      else if (bmi < 35) { cat = 'Otyłość I stopnia'; color = '#f87171'; }
+      else if (bmi < 40) { cat = 'Otyłość II stopnia'; color = '#ef4444'; }
+      else { cat = 'Otyłość III stopnia'; color = '#dc2626'; }
+
+      document.getElementById('bmi-value').textContent = bmi.toFixed(1);
+      document.getElementById('bmi-value').style.color = color;
+      document.getElementById('bmi-category').textContent = cat;
+      document.getElementById('bmi-category').style.color = color;
+      document.getElementById('bmi-details').innerHTML =
+        `BMI = masa (kg) / wzrost² (m)<br>` +
+        `Zakresy: <18.5 niedowaga · 18.5–24.9 norma · 25–29.9 nadwaga · ≥30 otyłość`;
+      document.getElementById('bmi-result').classList.add('show');
+    }
+
+    // Smooth nav highlight
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
