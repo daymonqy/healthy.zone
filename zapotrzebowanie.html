@@ -69,8 +69,8 @@ body.calc-page{background:#0a0a0a}
 .macro-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
 .macro-card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:12px 8px;text-align:center}
 .macro-card .m-name{font-size:.72rem;color:#9a9a9a;margin-bottom:4px}
-.macro-card .m-g{font-size:1.15rem;font-weight:800;color:#fff}
-.macro-card .m-kcal{font-size:.72rem;color:#888;margin-top:2px}
+.macro-card .m-g{font-size:1.05rem;font-weight:800;color:#fff}
+.macro-card .m-kcal{font-size:.7rem;color:#888;margin-top:2px}
 .macro-card .m-pct{font-size:.7rem;color:#f5c518;margin-top:4px;font-weight:600}
 .macro-note{font-size:.74rem;color:#777;line-height:1.4;text-align:center;margin-bottom:8px}
 .page-footer{text-align:center;margin-top:28px;color:#666;font-size:.8rem}
@@ -105,7 +105,7 @@ body.calc-page{background:#0a0a0a}
 <div class="calc-card">
   <div class="calc-badge">KALKULATOR</div>
   <h1>Oblicz swoje zapotrzebowanie kaloryczne</h1>
-  <p class="intro">Wpisz dane – obliczę PPM, TDEE, kalorie pod cel oraz rozkład białka, węglowodanów i tłuszczu.</p>
+  <p class="intro">Wpisz dane – obliczę PPM, TDEE, kalorie pod cel oraz zakresy białka, węglowodanów i tłuszczu.</p>
   <label class="field-label">Płeć</label>
   <div class="sex-row">
     <button type="button" class="sex-btn" data-sex="male" onclick="setSex(this)">Mężczyzna</button>
@@ -162,7 +162,7 @@ body.calc-page{background:#0a0a0a}
       <div class="result-row highlight"><span id="res-goal-label">Cel</span><span id="res-goal-kcal">–</span></div>
       <div class="result-row"><span id="res-delta-label">Różnica vs TDEE</span><span id="res-delta">–</span></div>
     </div>
-    <div class="macro-title">MIKROSKŁADNIKI (MAKRO)</div>
+    <div class="macro-title">MIKROSKŁADNIKI (MAKRO) – ZAKRESY</div>
     <div class="macro-note" id="macro-split-note">–</div>
     <div class="macro-grid">
       <div class="macro-card">
@@ -185,7 +185,7 @@ body.calc-page{background:#0a0a0a}
       </div>
     </div>
     <div class="result-meta" id="result-meta">–</div>
-    <div class="result-note">PPM: Mifflin–St Jeor. TDEE = PPM × PAL. 1 kg ≈ 7700 kcal. Makro: białko i tłuszcz wg masy ciała i celu, węglowodany = reszta kalorii. Wyniki orientacyjne.</div>
+    <div class="result-note">PPM: Mifflin–St Jeor. TDEE = PPM × PAL. 1 kg ≈ 7700 kcal. Makro jako zakresy zależne od celu i masy ciała; węglowodany = reszta kalorii. Wyniki orientacyjne.</div>
   </div>
 </div>
 <div class="page-footer"><a href="index.html">← Strona główna</a> · healthy.zone</div>
@@ -247,15 +247,17 @@ let ppm=10*w+6.25*h-5*age;ppm=sex==='male'?ppm+5:ppm-161;ppm=Math.round(ppm);
 const tdee=Math.round(ppm*parseFloat(pal));
 let target=tdee,dailyDelta=0,kicker='UTRZYMANIE WAGI',goalLabel='Cel (utrzymanie)',deltaLabel='Różnica vs TDEE',metaExtra='Utrzymanie aktualnej wagi';
 if(goal==='lose'||goal==='gain'){dailyDelta=Math.round((rate*KCAL_PER_KG)/7);if(goal==='lose'){target=tdee-dailyDelta;kicker='REDUKCJA · –'+fmtRate(rate)+' kg/tydzień';goalLabel='Cel (redukcja)';deltaLabel='Deficyt dzienny';metaExtra='Tempo: –'+fmtRate(rate)+' kg/tydzień';if(target<ppm)metaExtra+=' · Uwaga: cel poniżej PPM – rozważ wolniejsze tempo'}else{target=tdee+dailyDelta;kicker='MASA · +'+fmtRate(rate)+' kg/tydzień';goalLabel='Cel (masa)';deltaLabel='Nadwyżka dzienna';metaExtra='Tempo: +'+fmtRate(rate)+' kg/tydzień'}}
-let pPerKg,fPerKg,splitNote;
-if(goal==='lose'){pPerKg=2.2;fPerKg=0.9;splitNote='Redukcja: więcej białka (ochrona mięśni), umiarkowany tłuszcz, reszta w węglowodanach.';}
-else if(goal==='gain'){pPerKg=1.8;fPerKg=1.0;splitNote='Masa: solidne białko, więcej węglowodanów na trening i odbudowę, umiarkowany tłuszcz.';}
-else{pPerKg=1.8;fPerKg=1.0;splitNote='Utrzymanie: zrównoważony rozkład – białko, węglowodany i tłuszcz pod stabilną wagę.';}
-let pG=Math.round(w*pPerKg),fG=Math.round(w*fPerKg),pKcal=pG*4,fKcal=fG*9;
-if(pKcal+fKcal>target*0.85){const scale=(target*0.85)/(pKcal+fKcal);pG=Math.max(1,Math.round(pG*scale));fG=Math.max(1,Math.round(fG*scale));pKcal=pG*4;fKcal=fG*9;}
-let cKcal=Math.max(0,target-pKcal-fKcal),cG=Math.round(cKcal/4);cKcal=cG*4;
-const sumK=pKcal+cKcal+fKcal;if(sumK!==target&&cG>0){cG+=Math.round((target-sumK)/4);if(cG<0)cG=0;cKcal=cG*4;}
-const pPct=target?Math.round((pG*4/target)*100):0,cPct=target?Math.round((cG*4/target)*100):0,fPct=target?Math.round((fG*9/target)*100):0;
+let pMinKg,pMaxKg,fMinKg,fMaxKg,splitNote;
+if(goal==='lose'){pMinKg=2.0;pMaxKg=2.4;fMinKg=0.8;fMaxKg=1.0;splitNote='Redukcja: wyższe białko (ochrona mięśni), umiarkowany tłuszcz, reszta w węglowodanach.';}
+else if(goal==='gain'){pMinKg=1.6;pMaxKg=2.0;fMinKg=0.9;fMaxKg=1.1;splitNote='Masa: solidne białko, więcej miejsca na węglowodany, umiarkowany tłuszcz.';}
+else{pMinKg=1.6;pMaxKg=2.0;fMinKg=0.9;fMaxKg=1.1;splitNote='Utrzymanie: zrównoważone zakresy białka, węglowodanów i tłuszczu.';}
+const pGmin=Math.round(w*pMinKg),pGmax=Math.round(w*pMaxKg),fGmin=Math.round(w*fMinKg),fGmax=Math.round(w*fMaxKg);
+const pKmin=pGmin*4,pKmax=pGmax*4,fKmin=fGmin*9,fKmax=fGmax*9;
+function carbsFrom(pK,fK){return Math.max(0,target-pK-fK)}
+let cKmin=Math.round(carbsFrom(pKmax,fKmax)),cKmax=Math.round(carbsFrom(pKmin,fKmin));
+if(cKmax<cKmin){const tmp=cKmin;cKmin=cKmax;cKmax=tmp;}
+const cGmin=Math.round(cKmin/4),cGmax=Math.round(cKmax/4);
+function pct(kcal){return target?Math.round((kcal/target)*100):0}
 document.getElementById('result-kicker').textContent=kicker;
 document.getElementById('result-number').textContent=fmt(target);
 document.getElementById('result-unit').textContent='kcal / dzień';
@@ -266,15 +268,15 @@ document.getElementById('res-goal-kcal').textContent=fmt(target)+' kcal';
 document.getElementById('res-delta-label').textContent=deltaLabel;
 document.getElementById('res-delta').textContent=goal==='maintain'?'0 kcal':(goal==='lose'?'–'+fmt(dailyDelta)+' kcal':'+'+fmt(dailyDelta)+' kcal');
 document.getElementById('macro-split-note').textContent=splitNote;
-document.getElementById('macro-p-g').textContent=pG+' g';
-document.getElementById('macro-p-kcal').textContent=fmt(pG*4)+' kcal';
-document.getElementById('macro-p-pct').textContent=pPct+'%';
-document.getElementById('macro-c-g').textContent=cG+' g';
-document.getElementById('macro-c-kcal').textContent=fmt(cG*4)+' kcal';
-document.getElementById('macro-c-pct').textContent=cPct+'%';
-document.getElementById('macro-f-g').textContent=fG+' g';
-document.getElementById('macro-f-kcal').textContent=fmt(fG*9)+' kcal';
-document.getElementById('macro-f-pct').textContent=fPct+'%';
+document.getElementById('macro-p-g').textContent=pGmin+'–'+pGmax+' g';
+document.getElementById('macro-p-kcal').textContent=fmt(pKmin)+'–'+fmt(pKmax)+' kcal';
+document.getElementById('macro-p-pct').textContent=pct(pKmin)+'–'+pct(pKmax)+'%';
+document.getElementById('macro-c-g').textContent=cGmin+'–'+cGmax+' g';
+document.getElementById('macro-c-kcal').textContent=fmt(cKmin)+'–'+fmt(cKmax)+' kcal';
+document.getElementById('macro-c-pct').textContent=pct(cKmin)+'–'+pct(cKmax)+'%';
+document.getElementById('macro-f-g').textContent=fGmin+'–'+fGmax+' g';
+document.getElementById('macro-f-kcal').textContent=fmt(fKmin)+'–'+fmt(fKmax)+' kcal';
+document.getElementById('macro-f-pct').textContent=pct(fKmin)+'–'+pct(fKmax)+'%';
 document.getElementById('result-meta').textContent='PPM: '+fmt(ppm)+' kcal  ·  PAL: '+pal+'  ·  '+metaExtra;
 document.getElementById('result-box').classList.add('show');
 document.getElementById('result-box').scrollIntoView({behavior:'smooth',block:'nearest'})
