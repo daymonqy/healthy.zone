@@ -31,14 +31,25 @@ body.calc-page{background:#0a0a0a}
 .rate-panel.show{display:block}
 .rate-controls{display:grid;grid-template-columns:1fr 88px;gap:12px;align-items:center;margin-bottom:8px}
 .rate-slider-wrap{display:flex;flex-direction:column;gap:6px}
-.rate-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:linear-gradient(to right,#333 0%,#f5c518 0%);outline:none;cursor:pointer}
+.rate-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:#333;outline:none;cursor:pointer}
 .rate-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#f5c518;border:3px solid #111;box-shadow:0 0 0 2px #f5c518;cursor:pointer}
 .rate-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#f5c518;border:3px solid #111;box-shadow:0 0 0 2px #f5c518;cursor:pointer}
+.rate-slider.zone-slow::-webkit-slider-thumb{background:#3b82f6;box-shadow:0 0 0 2px #3b82f6}
+.rate-slider.zone-slow::-moz-range-thumb{background:#3b82f6;box-shadow:0 0 0 2px #3b82f6}
+.rate-slider.zone-fast::-webkit-slider-thumb{background:#ef4444;box-shadow:0 0 0 2px #ef4444}
+.rate-slider.zone-fast::-moz-range-thumb{background:#ef4444;box-shadow:0 0 0 2px #ef4444}
 .rate-scale{display:flex;justify-content:space-between;font-size:.7rem;color:#666;padding:0 2px}
 .rate-input{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:12px 10px;font-size:1rem;outline:none;font-family:inherit;text-align:center;font-weight:700}
 .rate-input:focus{border-color:#f5c518}
+.rate-input.zone-slow{border-color:#3b82f6;color:#93c5fd}
+.rate-input.zone-fast{border-color:#ef4444;color:#fca5a5}
 .rate-unit{font-size:.72rem;color:#888;text-align:center;margin-top:4px}
 .rate-hint{font-size:.78rem;color:#888;line-height:1.4;margin-top:8px}
+.rate-warn{display:none;margin-top:10px;border-radius:12px;padding:12px 14px;font-size:.82rem;line-height:1.45}
+.rate-warn.show{display:block}
+.rate-warn.slow{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);color:#93c5fd}
+.rate-warn.fast{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5}
+.rate-warn strong{display:block;margin-bottom:4px;font-weight:700}
 .calc-submit{width:100%;background:#f5c518;color:#111;border:none;border-radius:12px;padding:16px;font-size:1.02rem;font-weight:700;cursor:pointer;font-family:inherit}
 .error-msg{display:none;color:#f87171;font-size:.85rem;text-align:center;margin-top:12px}
 .error-msg.show{display:block}
@@ -112,23 +123,24 @@ body.calc-page{background:#0a0a0a}
   <div id="pal-desc" class="pal-desc"></div>
   <label class="field-label">Cel</label>
   <div class="goal-row">
-    <button type="button" class="goal-btn" data-goal="lose" onclick="setGoal(this)">Schudnąć</button>
     <button type="button" class="goal-btn active" data-goal="maintain" onclick="setGoal(this)">Utrzymanie</button>
+    <button type="button" class="goal-btn" data-goal="lose" onclick="setGoal(this)">Schudnąć</button>
     <button type="button" class="goal-btn" data-goal="gain" onclick="setGoal(this)">Przytyć</button>
   </div>
   <div id="rate-panel" class="rate-panel">
     <label class="field-label" for="rate-input">Tempo (kg / tydzień)</label>
     <div class="rate-controls">
       <div class="rate-slider-wrap">
-        <input type="range" id="rate-slider" class="rate-slider" min="0.1" max="1,5" step="0.05" value="0.5" oninput="onRateSlider(this.value)">
-        <div class="rate-scale"><span>0,1</span><span>0,75</span><span>1,5</span></div>
+        <input type="range" id="rate-slider" class="rate-slider" min="0.1" max="3" step="0.05" value="0.5" oninput="onRateSlider(this.value)">
+        <div class="rate-scale"><span>0,1</span><span>0,75</span><span>1,5</span><span>3,0</span></div>
       </div>
       <div>
-        <input type="number" id="rate-input" class="rate-input" min="0.1" max="1,5" step="0.05" value="0.5" oninput="onRateInput(this.value)">
+        <input type="number" id="rate-input" class="rate-input" min="0.1" max="3" step="0.05" value="0.5" oninput="onRateInput(this.value)">
         <div class="rate-unit">kg/tydzień</div>
       </div>
     </div>
-    <div class="rate-hint">Przeciągnij suwak lub wpisz wartość (0,1–1,5). Bezpieczne tempo to zwykle ok. 0,25–0,75 kg/tydzień.</div>
+    <div class="rate-hint">Przeciągnij suwak lub wpisz wartość (0,1–3,0). Zalecane: ok. 0,25–0,75 kg/tydzień.</div>
+    <div id="rate-warn" class="rate-warn"></div>
   </div>
   <button type="button" class="calc-submit" onclick="calcKcal()">Oblicz zapotrzebowanie</button>
   <div id="error-msg" class="error-msg"></div>
@@ -152,18 +164,39 @@ body.calc-page{background:#0a0a0a}
 <script src="nav.js"></script>
 <script>
 const PAL_DESC={'1.2':'PAL 1.2 – Bardzo niska aktywność: praca wyłącznie siedząca, brak treningów, bardzo mało chodzenia (mniej niż 5 tys. kroków dziennie).','1.3':'PAL 1.3 – Niska aktywność: praca siedząca, tylko sporadyczne spacery, maksymalnie 1 lekki trening na tydzień.','1.4':'PAL 1.4 – Lekka aktywność: praca siedząca + 1–2 krótkie spacery lub 1 lekki trening na tydzień, 6–8 tys. kroków dziennie.','1.5':'PAL 1.5 – Umiarkowana niska aktywność: 2–3 treningi siłowe/tyg, praca siedząca, 8–10 tys. kroków dziennie.','1.6':'PAL 1.6 – Umiarkowana aktywność: 3–4 treningi siłowe/tyg, praca siedząca, 10–12 tys. kroków dziennie.','1.7':'PAL 1.7 – Wysoka aktywność: praca mieszana (częściowo siedząca, częściowo fizyczna) + 3–4 treningi siłowe/tyg, 10–11 tys. kroków dziennie.','1.8':'PAL 1.8 – Wysoka aktywność: praca mieszana z wyraźnie większą ilością pracy fizycznej lub 4–5 treningów tygodniowo + 12–14 tys. kroków dziennie.','1.9':'PAL 1.9 – Bardzo wysoka aktywność: praca mieszana z silnym udziałem pracy fizycznej + 4–6 treningów tygodniowo, 14–16 tys. kroków dziennie.','2.0':'PAL 2.0 – Ekstremalna aktywność: ciężka praca fizyczna (np. budowa, logistyka) + 4–6 treningów tygodniowo, bardzo wysokie zapotrzebowanie energetyczne.'};
-const KCAL_PER_KG = 7700;
-const RATE_MIN = 0.1;
-const RATE_MAX = 1.5;
-let sex = null;
-let pal = null;
-let goal = 'maintain';
-let rate = 0.5;
+const KCAL_PER_KG=7700,RATE_MIN=0.1,RATE_MAX=3;
+let sex=null,pal=null,goal='maintain',rate=0.5;
 function setSex(btn){document.querySelectorAll('.sex-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');sex=btn.dataset.sex;hideError()}
 function setPal(btn){document.querySelectorAll('.pal-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pal=btn.dataset.pal;const d=document.getElementById('pal-desc');d.textContent=PAL_DESC[pal]||'';d.classList.add('show');hideError()}
 function setGoal(btn){document.querySelectorAll('.goal-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');goal=btn.dataset.goal;const needRate=goal==='lose'||goal==='gain';document.getElementById('rate-panel').classList.toggle('show',needRate);if(needRate)syncRateUI(rate);hideError()}
 function clampRate(v){v=parseFloat(v);if(isNaN(v))return RATE_MIN;return Math.min(RATE_MAX,Math.max(RATE_MIN,Math.round(v*100)/100))}
-function updateSliderFill(val){const pct=((val-RATE_MIN)/(RATE_MAX-RATE_MIN))*100;const el=document.getElementById('rate-slider');el.style.background='linear-gradient(to right, #f5c518 0%, #f5c518 '+pct+'%, #333 '+pct+'%, #333 100%)'}
+function rateZone(val){if(val<0.25)return 'slow';if(val>0.75)return 'fast';return 'ok'}
+function accentColor(zone){if(zone==='slow')return '#3b82f6';if(zone==='fast')return '#ef4444';return '#f5c518'}
+function updateSliderFill(val){
+  const pct=((val-RATE_MIN)/(RATE_MAX-RATE_MIN))*100,zone=rateZone(val),col=accentColor(zone);
+  const el=document.getElementById('rate-slider');
+  el.style.background='linear-gradient(to right, '+col+' 0%, '+col+' '+pct+'%, #333 '+pct+'%, #333 100%)';
+  el.classList.remove('zone-slow','zone-fast');
+  if(zone==='slow')el.classList.add('zone-slow');
+  if(zone==='fast')el.classList.add('zone-fast');
+  const inp=document.getElementById('rate-input');
+  inp.classList.remove('zone-slow','zone-fast');
+  if(zone==='slow')inp.classList.add('zone-slow');
+  if(zone==='fast')inp.classList.add('zone-fast');
+  const warn=document.getElementById('rate-warn');
+  warn.classList.remove('show','slow','fast');
+  if(zone==='slow'){
+    warn.classList.add('show','slow');
+    warn.innerHTML=goal==='gain'
+      ?'<strong>Bardzo wolne tempo przyrostu</strong>Poniżej 0,25 kg/tydzień przyrost będzie minimalny i trudny do zauważenia. Przy budowaniu masy często lepiej celować w ok. 0,25–0,5 kg/tydzień, o ile pozwala na to kompozycja ciała.'
+      :'<strong>Bardzo wolne tempo spadku wagi</strong>Poniżej 0,25 kg/tydzień redukcja będzie bardzo powolna. To bezpieczne, ale efekty pojawią się później. Jeśli zależy Ci na szybszych, nadal bezpiecznych zmianach, rozważ ok. 0,25–0,75 kg/tydzień.';
+  }else if(zone==='fast'){
+    warn.classList.add('show','fast');
+    warn.innerHTML=goal==='gain'
+      ?'<strong>Zbyt szybkie tempo przyrostu</strong>Powyżej 0,75 kg/tydzień duża część przyrostu to zwykle tkanka tłuszczowa, a nie mięśnie. Szybka masa obciąża też trawienie i może pogorszyć samopoczucie. Bezpieczniej trzymać się ok. 0,25–0,75 kg/tydzień.'
+      :'<strong>Zbyt szybkie / niezdrowe tempo redukcji</strong>Powyżej 0,75 kg/tydzień rośnie ryzyko utraty mięśni, spadku energii, problemów hormonalnych i efektu jo-jo. Szybka redukcja bywa też trudna do utrzymania. Zalecane tempo to zwykle ok. 0,25–0,75 kg/tydzień.';
+  }
+}
 function syncRateUI(val){rate=clampRate(val);document.getElementById('rate-slider').value=rate;document.getElementById('rate-input').value=rate;updateSliderFill(rate)}
 function onRateSlider(val){syncRateUI(val);hideError()}
 function onRateInput(val){const v=parseFloat(String(val).replace(',','.'));if(!isNaN(v)&&v>=RATE_MIN&&v<=RATE_MAX){rate=Math.round(v*100)/100;document.getElementById('rate-slider').value=rate;updateSliderFill(rate)}hideError()}
@@ -178,7 +211,7 @@ const age=+document.getElementById('calc-age').value,h=+document.getElementById(
 if(!age||age<14||age>80){showError('Wpisz poprawny wiek (14–80).');return}
 if(!h||h<140||h>220){showError('Wpisz poprawny wzrost (140–220 cm).');return}
 if(!w||w<40||w>200){showError('Wpisz poprawną wagę (40–200 kg).');return}
-if(goal==='lose'||goal==='gain'){const raw=String(document.getElementById('rate-input').value).replace(',','.');const v=parseFloat(raw);if(isNaN(v)||v<RATE_MIN||v>RATE_MAX){showError('Wpisz tempo od 0,1 do 1,5 kg/tydzień.');return}rate=Math.round(v*100)/100;syncRateUI(rate)}
+if(goal==='lose'||goal==='gain'){const raw=String(document.getElementById('rate-input').value).replace(',','.');const v=parseFloat(raw);if(isNaN(v)||v<RATE_MIN||v>RATE_MAX){showError('Wpisz tempo od 0,1 do 3,0 kg/tydzień.');return}rate=Math.round(v*100)/100;syncRateUI(rate)}
 hideError();
 let ppm=10*w+6.25*h-5*age;ppm=sex==='male'?ppm+5:ppm-161;ppm=Math.round(ppm);
 const tdee=Math.round(ppm*parseFloat(pal));
