@@ -17,11 +17,9 @@ body.calc-page{background:#0a0a0a}
 .field-label{display:block;font-size:.88rem;color:#b0b0b0;margin-bottom:10px}
 .sex-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
 .goal-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
-.rate-row{display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
-.rate-row.show{display:grid}
-.sex-btn,.pal-btn,.goal-btn,.rate-btn{background:#0f0f0f;border:1px solid #2f2f2f;color:#e8e8e8;border-radius:12px;padding:14px 8px;font-size:.9rem;cursor:pointer;font-family:inherit}
-.goal-btn,.rate-btn{padding:12px 6px;font-size:.82rem}
-.sex-btn.active,.pal-btn.active,.goal-btn.active,.rate-btn.active{background:#f5c518;border-color:#f5c518;color:#111;font-weight:700}
+.sex-btn,.pal-btn,.goal-btn{background:#0f0f0f;border:1px solid #2f2f2f;color:#e8e8e8;border-radius:12px;padding:14px 8px;font-size:.9rem;cursor:pointer;font-family:inherit}
+.goal-btn{padding:12px 6px;font-size:.82rem}
+.sex-btn.active,.pal-btn.active,.goal-btn.active{background:#f5c518;border-color:#f5c518;color:#111;font-weight:700}
 .metrics-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:22px}
 .metric label{display:block;font-size:.82rem;color:#9a9a9a;margin-bottom:8px}
 .metric input{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:14px 12px;font-size:1rem;outline:none;font-family:inherit}
@@ -29,8 +27,18 @@ body.calc-page{background:#0a0a0a}
 .pal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .pal-desc{display:none;background:#0f0f0f;border-left:3px solid #f5c518;border-radius:10px;padding:12px 14px;font-size:.82rem;color:#cfcfcf;line-height:1.45;margin-bottom:16px}
 .pal-desc.show{display:block}
-.rate-hint{display:none;font-size:.78rem;color:#888;margin:-6px 0 16px;line-height:1.4}
-.rate-hint.show{display:block}
+.rate-panel{display:none;margin-bottom:18px}
+.rate-panel.show{display:block}
+.rate-controls{display:grid;grid-template-columns:1fr 88px;gap:12px;align-items:center;margin-bottom:8px}
+.rate-slider-wrap{display:flex;flex-direction:column;gap:6px}
+.rate-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:linear-gradient(to right,#333 0%,#f5c518 0%);outline:none;cursor:pointer}
+.rate-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#f5c518;border:3px solid #111;box-shadow:0 0 0 2px #f5c518;cursor:pointer}
+.rate-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#f5c518;border:3px solid #111;box-shadow:0 0 0 2px #f5c518;cursor:pointer}
+.rate-scale{display:flex;justify-content:space-between;font-size:.7rem;color:#666;padding:0 2px}
+.rate-input{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:12px 10px;font-size:1rem;outline:none;font-family:inherit;text-align:center;font-weight:700}
+.rate-input:focus{border-color:#f5c518}
+.rate-unit{font-size:.72rem;color:#888;text-align:center;margin-top:4px}
+.rate-hint{font-size:.78rem;color:#888;line-height:1.4;margin-top:8px}
 .calc-submit{width:100%;background:#f5c518;color:#111;border:none;border-radius:12px;padding:16px;font-size:1.02rem;font-weight:700;cursor:pointer;font-family:inherit}
 .error-msg{display:none;color:#f87171;font-size:.85rem;text-align:center;margin-top:12px}
 .error-msg.show{display:block}
@@ -48,11 +56,7 @@ body.calc-page{background:#0a0a0a}
 .result-note{color:#777;font-size:.78rem;line-height:1.45;font-style:italic}
 .page-footer{text-align:center;margin-top:28px;color:#666;font-size:.8rem}
 .page-footer a{color:#f5c518;text-decoration:none}
-@media(max-width:420px){
-  .goal-row{grid-template-columns:1fr}
-  .rate-row{grid-template-columns:1fr 1fr}
-  .goal-btn,.rate-btn{font-size:.88rem;padding:12px 10px}
-}
+@media(max-width:420px){.goal-row{grid-template-columns:1fr}.goal-btn{font-size:.88rem;padding:12px 10px}.rate-controls{grid-template-columns:1fr 72px}}
 </style>
 </head>
 <body class="calc-page">
@@ -83,19 +87,16 @@ body.calc-page{background:#0a0a0a}
   <div class="calc-badge">KALKULATOR</div>
   <h1>Oblicz swoje zapotrzebowanie kaloryczne</h1>
   <p class="intro">Wpisz dane – obliczę PPM, TDEE i kalorie pod cel: utrzymanie, redukcja lub masa (tempo kg/tydzień).</p>
-
   <label class="field-label">Płeć</label>
   <div class="sex-row">
     <button type="button" class="sex-btn" data-sex="male" onclick="setSex(this)">Mężczyzna</button>
     <button type="button" class="sex-btn" data-sex="female" onclick="setSex(this)">Kobieta</button>
   </div>
-
   <div class="metrics-row">
     <div class="metric"><label for="calc-age">Wiek</label><input type="number" id="calc-age" placeholder="25" min="14" max="80"></div>
     <div class="metric"><label for="calc-height">Wzrost (cm)</label><input type="number" id="calc-height" placeholder="180" min="140" max="220"></div>
     <div class="metric"><label for="calc-weight">Waga (kg)</label><input type="number" id="calc-weight" placeholder="80" min="40" max="200"></div>
   </div>
-
   <label class="field-label">Poziom aktywności (PAL)</label>
   <div class="pal-grid">
     <button type="button" class="pal-btn" data-pal="1.2" onclick="setPal(this)">1.2</button>
@@ -109,28 +110,28 @@ body.calc-page{background:#0a0a0a}
     <button type="button" class="pal-btn" data-pal="2.0" onclick="setPal(this)">2.0</button>
   </div>
   <div id="pal-desc" class="pal-desc"></div>
-
   <label class="field-label">Cel</label>
   <div class="goal-row">
     <button type="button" class="goal-btn active" data-goal="maintain" onclick="setGoal(this)">Utrzymanie</button>
     <button type="button" class="goal-btn" data-goal="lose" onclick="setGoal(this)">Schudnąć</button>
     <button type="button" class="goal-btn" data-goal="gain" onclick="setGoal(this)">Przytyć</button>
   </div>
-
-  <div id="rate-wrap">
-    <label class="field-label" id="rate-label" style="display:none">Tempo (kg / tydzień)</label>
-    <div id="rate-row" class="rate-row">
-      <button type="button" class="rate-btn" data-rate="0.25" onclick="setRate(this)">0,25</button>
-      <button type="button" class="rate-btn" data-rate="0.5" onclick="setRate(this)">0,5</button>
-      <button type="button" class="rate-btn" data-rate="0.75" onclick="setRate(this)">0,75</button>
-      <button type="button" class="rate-btn" data-rate="1" onclick="setRate(this)">1,0</button>
+  <div id="rate-panel" class="rate-panel">
+    <label class="field-label" for="rate-input">Tempo (kg / tydzień)</label>
+    <div class="rate-controls">
+      <div class="rate-slider-wrap">
+        <input type="range" id="rate-slider" class="rate-slider" min="0.1" max="1.5" step="0.05" value="0.5" oninput="onRateSlider(this.value)">
+        <div class="rate-scale"><span>0,1</span><span>0,75</span><span>1,5</span></div>
+      </div>
+      <div>
+        <input type="number" id="rate-input" class="rate-input" min="0.1" max="1.5" step="0.05" value="0.5" oninput="onRateInput(this.value)">
+        <div class="rate-unit">kg/tydzień</div>
+      </div>
     </div>
-    <div id="rate-hint" class="rate-hint">Zalecane bezpieczne tempo: ok. 0,25–0,75 kg/tydzień. Szybsze zmiany zwiększają ryzyko utraty mięśni (redukcja) lub zbędnej tkanki tłuszczowej (masa).</div>
+    <div class="rate-hint">Przeciągnij suwak lub wpisz wartość (0,1–1,5). Bezpieczne tempo to zwykle ok. 0,25–0,75 kg/tydzień.</div>
   </div>
-
   <button type="button" class="calc-submit" onclick="calcKcal()">Oblicz zapotrzebowanie</button>
   <div id="error-msg" class="error-msg"></div>
-
   <div id="result-box" class="result-box">
     <div class="result-kicker" id="result-kicker">TWOJE DZIENNE ZAPOTRZEBOWANIE</div>
     <div class="result-number" id="result-number">–</div>
@@ -150,144 +151,53 @@ body.calc-page{background:#0a0a0a}
 </div>
 <script src="nav.js"></script>
 <script>
-const PAL_DESC={
-  '1.2':'PAL 1.2 – Bardzo niska aktywność: praca wyłącznie siedząca, brak treningów, bardzo mało chodzenia (mniej niż 5 tys. kroków dziennie).',
-  '1.3':'PAL 1.3 – Niska aktywność: praca siedząca, tylko sporadyczne spacery, maksymalnie 1 lekki trening na tydzień.',
-  '1.4':'PAL 1.4 – Lekka aktywność: praca siedząca + 1–2 krótkie spacery lub 1 lekki trening na tydzień, 6–8 tys. kroków dziennie.',
-  '1.5':'PAL 1.5 – Umiarkowana niska aktywność: 2–3 treningi siłowe/tyg, praca siedząca, 8–10 tys. kroków dziennie.',
-  '1.6':'PAL 1.6 – Umiarkowana aktywność: 3–4 treningi siłowe/tyg, praca siedząca, 10–12 tys. kroków dziennie.',
-  '1.7':'PAL 1.7 – Wysoka aktywność: praca mieszana (częściowo siedząca, częściowo fizyczna) + 3–4 treningi siłowe/tyg, 10–11 tys. kroków dziennie.',
-  '1.8':'PAL 1.8 – Wysoka aktywność: praca mieszana z wyraźnie większą ilością pracy fizycznej lub 4–5 treningów tygodniowo + 12–14 tys. kroków dziennie.',
-  '1.9':'PAL 1.9 – Bardzo wysoka aktywność: praca mieszana z silnym udziałem pracy fizycznej + 4–6 treningów tygodniowo, 14–16 tys. kroków dziennie.',
-  '2.0':'PAL 2.0 – Ekstremalna aktywność: ciężka praca fizyczna (np. budowa, logistyka) + 4–6 treningów tygodniowo, bardzo wysokie zapotrzebowanie energetyczne.'
-};
+const PAL_DESC={'1.2':'PAL 1.2 – Bardzo niska aktywność: praca wyłącznie siedząca, brak treningów, bardzo mało chodzenia (mniej niż 5 tys. kroków dziennie).','1.3':'PAL 1.3 – Niska aktywność: praca siedząca, tylko sporadyczne spacery, maksymalnie 1 lekki trening na tydzień.','1.4':'PAL 1.4 – Lekka aktywność: praca siedząca + 1–2 krótkie spacery lub 1 lekki trening na tydzień, 6–8 tys. kroków dziennie.','1.5':'PAL 1.5 – Umiarkowana niska aktywność: 2–3 treningi siłowe/tyg, praca siedząca, 8–10 tys. kroków dziennie.','1.6':'PAL 1.6 – Umiarkowana aktywność: 3–4 treningi siłowe/tyg, praca siedząca, 10–12 tys. kroków dziennie.','1.7':'PAL 1.7 – Wysoka aktywność: praca mieszana (częściowo siedząca, częściowo fizyczna) + 3–4 treningi siłowe/tyg, 10–11 tys. kroków dziennie.','1.8':'PAL 1.8 – Wysoka aktywność: praca mieszana z wyraźnie większą ilością pracy fizycznej lub 4–5 treningów tygodniowo + 12–14 tys. kroków dziennie.','1.9':'PAL 1.9 – Bardzo wysoka aktywność: praca mieszana z silnym udziałem pracy fizycznej + 4–6 treningów tygodniowo, 14–16 tys. kroków dziennie.','2.0':'PAL 2.0 – Ekstremalna aktywność: ciężka praca fizyczna (np. budowa, logistyka) + 4–6 treningów tygodniowo, bardzo wysokie zapotrzebowanie energetyczne.'};
 const KCAL_PER_KG = 7700;
-
+const RATE_MIN = 0.1;
+const RATE_MAX = 1.5;
 let sex = null;
 let pal = null;
 let goal = 'maintain';
-let rate = null;
-
-function setSex(btn){
-  document.querySelectorAll('.sex-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  sex = btn.dataset.sex;
-  hideError();
-}
-function setPal(btn){
-  document.querySelectorAll('.pal-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  pal = btn.dataset.pal;
-  const d = document.getElementById('pal-desc');
-  d.textContent = PAL_DESC[pal] || '';
-  d.classList.add('show');
-  hideError();
-}
-function setGoal(btn){
-  document.querySelectorAll('.goal-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  goal = btn.dataset.goal;
-  const needRate = goal === 'lose' || goal === 'gain';
-  document.getElementById('rate-row').classList.toggle('show', needRate);
-  document.getElementById('rate-label').style.display = needRate ? 'block' : 'none';
-  document.getElementById('rate-hint').classList.toggle('show', needRate);
-  if (!needRate) {
-    rate = null;
-    document.querySelectorAll('.rate-btn').forEach(b=>b.classList.remove('active'));
-  }
-  hideError();
-}
-function setRate(btn){
-  document.querySelectorAll('.rate-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  rate = parseFloat(btn.dataset.rate);
-  hideError();
-}
-function hideError(){
-  const el = document.getElementById('error-msg');
-  el.classList.remove('show');
-  el.textContent = '';
-}
-function showError(msg){
-  const el = document.getElementById('error-msg');
-  el.textContent = msg;
-  el.classList.add('show');
-  document.getElementById('result-box').classList.remove('show');
-}
-function fmt(n){ return n.toLocaleString('pl-PL'); }
-
+let rate = 0.5;
+function setSex(btn){document.querySelectorAll('.sex-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');sex=btn.dataset.sex;hideError()}
+function setPal(btn){document.querySelectorAll('.pal-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pal=btn.dataset.pal;const d=document.getElementById('pal-desc');d.textContent=PAL_DESC[pal]||'';d.classList.add('show');hideError()}
+function setGoal(btn){document.querySelectorAll('.goal-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');goal=btn.dataset.goal;const needRate=goal==='lose'||goal==='gain';document.getElementById('rate-panel').classList.toggle('show',needRate);if(needRate)syncRateUI(rate);hideError()}
+function clampRate(v){v=parseFloat(v);if(isNaN(v))return RATE_MIN;return Math.min(RATE_MAX,Math.max(RATE_MIN,Math.round(v*100)/100))}
+function updateSliderFill(val){const pct=((val-RATE_MIN)/(RATE_MAX-RATE_MIN))*100;const el=document.getElementById('rate-slider');el.style.background='linear-gradient(to right, #f5c518 0%, #f5c518 '+pct+'%, #333 '+pct+'%, #333 100%)'}
+function syncRateUI(val){rate=clampRate(val);document.getElementById('rate-slider').value=rate;document.getElementById('rate-input').value=rate;updateSliderFill(rate)}
+function onRateSlider(val){syncRateUI(val);hideError()}
+function onRateInput(val){const v=parseFloat(String(val).replace(',','.'));if(!isNaN(v)&&v>=RATE_MIN&&v<=RATE_MAX){rate=Math.round(v*100)/100;document.getElementById('rate-slider').value=rate;updateSliderFill(rate)}hideError()}
+function hideError(){const el=document.getElementById('error-msg');el.classList.remove('show');el.textContent=''}
+function showError(msg){const el=document.getElementById('error-msg');el.textContent=msg;el.classList.add('show');document.getElementById('result-box').classList.remove('show')}
+function fmt(n){return n.toLocaleString('pl-PL')}
+function fmtRate(r){return String(r).replace('.',',')}
 function calcKcal(){
-  if (!sex) { showError('Wybierz płeć.'); return; }
-  if (!pal) { showError('Wybierz poziom aktywności (PAL).'); return; }
-  if ((goal === 'lose' || goal === 'gain') && !rate) {
-    showError('Wybierz tempo zmiany wagi (kg / tydzień).');
-    return;
-  }
-
-  const age = +document.getElementById('calc-age').value;
-  const h = +document.getElementById('calc-height').value;
-  const w = +document.getElementById('calc-weight').value;
-
-  if (!age || age < 14 || age > 80) { showError('Wpisz poprawny wiek (14–80).'); return; }
-  if (!h || h < 140 || h > 220) { showError('Wpisz poprawny wzrost (140–220 cm).'); return; }
-  if (!w || w < 40 || w > 200) { showError('Wpisz poprawną wagę (40–200 kg).'); return; }
-
-  hideError();
-
-  let ppm = 10 * w + 6.25 * h - 5 * age;
-  ppm = sex === 'male' ? ppm + 5 : ppm - 161;
-  ppm = Math.round(ppm);
-
-  const tdee = Math.round(ppm * parseFloat(pal));
-
-  let target = tdee;
-  let dailyDelta = 0;
-  let kicker = 'UTRZYMANIE WAGI';
-  let goalLabel = 'Cel (utrzymanie)';
-  let deltaLabel = 'Różnica vs TDEE';
-  let metaExtra = 'Utrzymanie aktualnej wagi';
-
-  if (goal === 'lose' || goal === 'gain') {
-    dailyDelta = Math.round((rate * KCAL_PER_KG) / 7);
-    if (goal === 'lose') {
-      target = tdee - dailyDelta;
-      kicker = 'REDUKCJA · –' + String(rate).replace('.', ',') + ' kg/tydzień';
-      goalLabel = 'Cel (redukcja)';
-      deltaLabel = 'Deficyt dzienny';
-      metaExtra = 'Tempo: –' + String(rate).replace('.', ',') + ' kg/tydzień';
-      if (target < ppm) {
-        metaExtra += ' · Uwaga: cel poniżej PPM – rozważ wolniejsze tempo';
-      }
-    } else {
-      target = tdee + dailyDelta;
-      kicker = 'MASA · +' + String(rate).replace('.', ',') + ' kg/tydzień';
-      goalLabel = 'Cel (masa)';
-      deltaLabel = 'Nadwyżka dzienna';
-      metaExtra = 'Tempo: +' + String(rate).replace('.', ',') + ' kg/tydzień';
-    }
-  }
-
-  document.getElementById('result-kicker').textContent = kicker;
-  document.getElementById('result-number').textContent = fmt(target);
-  document.getElementById('result-unit').textContent = 'kcal / dzień';
-  document.getElementById('res-ppm').textContent = fmt(ppm) + ' kcal';
-  document.getElementById('res-tdee').textContent = fmt(tdee) + ' kcal';
-  document.getElementById('res-goal-label').textContent = goalLabel;
-  document.getElementById('res-goal-kcal').textContent = fmt(target) + ' kcal';
-  document.getElementById('res-delta-label').textContent = deltaLabel;
-  if (goal === 'maintain') {
-    document.getElementById('res-delta').textContent = '0 kcal';
-  } else if (goal === 'lose') {
-    document.getElementById('res-delta').textContent = '–' + fmt(dailyDelta) + ' kcal';
-  } else {
-    document.getElementById('res-delta').textContent = '+' + fmt(dailyDelta) + ' kcal';
-  }
-  document.getElementById('result-meta').textContent =
-    'PPM: ' + fmt(ppm) + ' kcal  ·  PAL: ' + pal + '  ·  ' + metaExtra;
-
-  document.getElementById('result-box').classList.add('show');
-  document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+if(!sex){showError('Wybierz płeć.');return}
+if(!pal){showError('Wybierz poziom aktywności (PAL).');return}
+const age=+document.getElementById('calc-age').value,h=+document.getElementById('calc-height').value,w=+document.getElementById('calc-weight').value;
+if(!age||age<14||age>80){showError('Wpisz poprawny wiek (14–80).');return}
+if(!h||h<140||h>220){showError('Wpisz poprawny wzrost (140–220 cm).');return}
+if(!w||w<40||w>200){showError('Wpisz poprawną wagę (40–200 kg).');return}
+if(goal==='lose'||goal==='gain'){const raw=String(document.getElementById('rate-input').value).replace(',','.');const v=parseFloat(raw);if(isNaN(v)||v<RATE_MIN||v>RATE_MAX){showError('Wpisz tempo od 0,1 do 1,5 kg/tydzień.');return}rate=Math.round(v*100)/100;syncRateUI(rate)}
+hideError();
+let ppm=10*w+6.25*h-5*age;ppm=sex==='male'?ppm+5:ppm-161;ppm=Math.round(ppm);
+const tdee=Math.round(ppm*parseFloat(pal));
+let target=tdee,dailyDelta=0,kicker='UTRZYMANIE WAGI',goalLabel='Cel (utrzymanie)',deltaLabel='Różnica vs TDEE',metaExtra='Utrzymanie aktualnej wagi';
+if(goal==='lose'||goal==='gain'){dailyDelta=Math.round((rate*KCAL_PER_KG)/7);if(goal==='lose'){target=tdee-dailyDelta;kicker='REDUKCJA · –'+fmtRate(rate)+' kg/tydzień';goalLabel='Cel (redukcja)';deltaLabel='Deficyt dzienny';metaExtra='Tempo: –'+fmtRate(rate)+' kg/tydzień';if(target<ppm)metaExtra+=' · Uwaga: cel poniżej PPM – rozważ wolniejsze tempo'}else{target=tdee+dailyDelta;kicker='MASA · +'+fmtRate(rate)+' kg/tydzień';goalLabel='Cel (masa)';deltaLabel='Nadwyżka dzienna';metaExtra='Tempo: +'+fmtRate(rate)+' kg/tydzień'}}
+document.getElementById('result-kicker').textContent=kicker;
+document.getElementById('result-number').textContent=fmt(target);
+document.getElementById('result-unit').textContent='kcal / dzień';
+document.getElementById('res-ppm').textContent=fmt(ppm)+' kcal';
+document.getElementById('res-tdee').textContent=fmt(tdee)+' kcal';
+document.getElementById('res-goal-label').textContent=goalLabel;
+document.getElementById('res-goal-kcal').textContent=fmt(target)+' kcal';
+document.getElementById('res-delta-label').textContent=deltaLabel;
+document.getElementById('res-delta').textContent=goal==='maintain'?'0 kcal':(goal==='lose'?'–'+fmt(dailyDelta)+' kcal':'+'+fmt(dailyDelta)+' kcal');
+document.getElementById('result-meta').textContent='PPM: '+fmt(ppm)+' kcal  ·  PAL: '+pal+'  ·  '+metaExtra;
+document.getElementById('result-box').classList.add('show');
+document.getElementById('result-box').scrollIntoView({behavior:'smooth',block:'nearest'})
 }
+updateSliderFill(0.5);
 </script>
 </body>
 </html>
