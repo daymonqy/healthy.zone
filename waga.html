@@ -16,22 +16,24 @@ body.calc-page{background:#0a0a0a}
 .calc-card h2{font-size:1.05rem;font-weight:700;margin:0 0 14px;color:#fff}
 .intro{color:#9a9a9a;font-size:.92rem;margin:0 0 18px;line-height:1.5}
 .field-label{display:block;font-size:.82rem;color:#9a9a9a;margin-bottom:7px}
-input[type="text"],input[type="password"],input[type="number"],input[type="date"],textarea{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:13px 12px;font-size:1rem;outline:none;font-family:inherit}
-textarea{min-height:72px;resize:vertical;font-size:.82rem;line-height:1.4}
-input:focus,textarea:focus{border-color:#f5c518}
-.token-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.token-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="file"]{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:13px 12px;font-size:1rem;outline:none;font-family:inherit}
+input:focus{border-color:#f5c518}
+.auth-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.auth-actions{display:flex;flex-wrap:wrap;gap:10px}
 .btn{border:none;border-radius:12px;padding:13px 16px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
 .btn-primary{background:#f5c518;color:#111}
 .btn-secondary{background:#1a1a1a;color:#e8e8e8;border:1px solid #333}
 .btn-danger{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.token-status{margin:12px 0 0;font-size:.85rem;color:#9a9a9a;line-height:1.45}
-.token-status.ok{color:#86efac}
-.token-status.err{color:#fca5a5}
+.status{margin:12px 0 0;font-size:.85rem;color:#9a9a9a;line-height:1.45}
+.status.ok{color:#86efac}
+.status.err{color:#fca5a5}
 .note{color:#777;font-size:.78rem;line-height:1.45;margin:10px 0 0}
-.global-box{margin-top:14px;background:#0f0f0f;border:1px solid #2f2f2f;border-radius:12px;padding:14px}
-.global-box h3{margin:0 0 8px;font-size:.88rem;color:#f5c518}
+.account-bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.account-bar.show{display:flex}
+.account-bar strong{color:#f5c518}
+.sync-box{margin-top:14px;background:#0f0f0f;border:1px solid #2f2f2f;border-radius:12px;padding:14px}
+.sync-box h3{margin:0 0 8px;font-size:.88rem;color:#f5c518}
 .weight-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .stat{flex:1;min-width:120px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px;padding:12px}
@@ -45,7 +47,8 @@ td{color:#e8e8e8;font-size:.9rem}
 .empty{color:#777;text-align:center;padding:22px 8px}
 .page-footer{text-align:center;margin-top:20px;color:#666;font-size:.8rem}
 .page-footer a{color:#f5c518;text-decoration:none}
-@media(max-width:640px){.token-form,.weight-form{grid-template-columns:1fr}.chart-wrap{height:260px}}
+.hidden{display:none !important}
+@media(max-width:640px){.auth-form,.weight-form{grid-template-columns:1fr}.chart-wrap{height:260px}}
 </style>
 </head>
 <body class="calc-page">
@@ -75,36 +78,44 @@ td{color:#e8e8e8;font-size:.9rem}
 <div class="calc-card">
   <div class="calc-badge">TRACKER</div>
   <h1>Historia wagi</h1>
-  <p class="intro">Dodawaj pomiary i obserwuj zmiany wagi. Dane są szyfrowane hasłem w przeglądarce. Globalny kod tokena przenosi historię na dowolne urządzenie.</p>
-  <h2>Token pomiarów</h2>
-  <form class="token-form" id="tokenForm">
-    <div>
-      <label class="field-label" for="tokenName">Nazwa tokena</label>
-      <input id="tokenName" type="text" maxlength="40" placeholder="np. Moje pomiary" autocomplete="off" required>
+  <p class="intro">Załóż konto pomiarów (nazwa + hasło). Dane są szyfrowane w przeglądarce. Aby użyć ich na telefonie lub innym komputerze, pobierz plik kopii i wczytaj go tam.</p>
+  <div class="account-bar" id="accountBar">
+    <div>Zalogowano: <strong id="accountNameLabel">—</strong></div>
+    <div class="auth-actions">
+      <button type="button" class="btn btn-secondary" id="btnExport">Pobierz kopię (plik)</button>
+      <button type="button" class="btn btn-secondary" id="btnLogout">Wyloguj</button>
     </div>
-    <div>
-      <label class="field-label" for="tokenPassword">Hasło tokena</label>
-      <input id="tokenPassword" type="password" minlength="8" placeholder="Minimum 8 znaków" autocomplete="new-password" required>
-    </div>
-  </form>
-  <div class="token-actions">
-    <button type="submit" form="tokenForm" class="btn btn-primary">Utwórz token</button>
-    <button type="button" class="btn btn-secondary" id="loadToken">Wczytaj token</button>
-    <button type="button" class="btn btn-secondary" id="lockToken" disabled>Zablokuj</button>
-    <button type="button" class="btn btn-secondary" id="exportToken" disabled>Kopiuj kod globalny</button>
   </div>
-  <div class="global-box">
-    <h3>Wczytaj na innym urządzeniu</h3>
-    <label class="field-label" for="globalCode">Wklej globalny kod tokena</label>
-    <textarea id="globalCode" placeholder="Wklej tutaj kod skopiowany z innego urządzenia"></textarea>
-    <div class="token-actions" style="margin-top:10px">
-      <button type="button" class="btn btn-secondary" id="loadGlobal">Wczytaj kodem globalnym</button>
+  <div id="authPanel">
+    <h2>Konto pomiarów</h2>
+    <div class="auth-form">
+      <div>
+        <label class="field-label" for="accName">Nazwa konta</label>
+        <input id="accName" type="text" maxlength="40" placeholder="np. janek" autocomplete="username">
+      </div>
+      <div>
+        <label class="field-label" for="accPass">Hasło</label>
+        <input id="accPass" type="password" minlength="8" placeholder="Minimum 8 znaków" autocomplete="current-password">
+      </div>
     </div>
-    <p class="note">Kod zawiera wyłącznie zaszyfrowane dane. Bez hasła nikt ich nie odczyta. Na nowym urządzeniu: wklej kod + wpisz hasło.</p>
+    <div class="auth-actions">
+      <button type="button" class="btn btn-primary" id="btnRegister">Załóż konto</button>
+      <button type="button" class="btn btn-secondary" id="btnLogin">Zaloguj</button>
+    </div>
+    <div class="sync-box">
+      <h3>Inne urządzenie – wczytaj z pliku</h3>
+      <label class="field-label" for="importFile">Plik kopii (.hzweight)</label>
+      <input id="importFile" type="file" accept=".hzweight,.json,application/json,text/plain">
+      <p class="note">Na nowym urządzeniu: wybierz plik kopii, wpisz <strong>to samo hasło</strong> co przy zakładaniu konta, potem kliknij „Wczytaj plik”.</p>
+      <div class="auth-actions" style="margin-top:10px">
+        <button type="button" class="btn btn-secondary" id="btnImport">Wczytaj plik</button>
+      </div>
+    </div>
+    <p class="note">Hasło nigdy nie jest zapisywane w jawnej postaci – służy tylko do odszyfrowania pomiarów na tym urządzeniu.</p>
   </div>
-  <p class="token-status" id="tokenStatus">Utwórz token albo wczytaj istniejący (nazwa + hasło na tym urządzeniu, albo kod globalny + hasło gdziekolwiek).</p>
+  <p class="status" id="status">Załóż konto lub zaloguj się, aby dodawać pomiary.</p>
 </div>
-<div class="calc-card">
+<div class="calc-card" id="trackerPanel">
   <form class="weight-form" id="weightForm">
     <div>
       <label class="field-label" for="weight">Waga (kg)</label>
@@ -124,7 +135,7 @@ td{color:#e8e8e8;font-size:.9rem}
     <div class="stat"><span>Zmiana od pierwszego</span><strong id="change">—</strong></div>
   </div>
   <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
-  <p class="note">Po każdej zmianie token jest ponownie szyfrowany lokalnie. Skopiuj kod globalny, aby zsynchronizować inne urządzenie.</p>
+  <p class="note">Po dodaniu pomiarów pobierz kopię pliku, jeśli chcesz mieć te same dane na innym urządzeniu.</p>
 </div>
 <div class="calc-card">
   <h2>Historia pomiarów</h2>
@@ -139,49 +150,46 @@ td{color:#e8e8e8;font-size:.9rem}
 </div>
 <script src="nav.js"></script>
 <script>
-const STORAGE_KEY='hzWeightTokensV2';
-const form=document.getElementById('weightForm');
-const tokenForm=document.getElementById('tokenForm');
-const tokenNameInput=document.getElementById('tokenName');
-const tokenPasswordInput=document.getElementById('tokenPassword');
-const tokenStatus=document.getElementById('tokenStatus');
-const lockTokenButton=document.getElementById('lockToken');
-const loadTokenButton=document.getElementById('loadToken');
-const exportTokenButton=document.getElementById('exportToken');
-const loadGlobalButton=document.getElementById('loadGlobal');
-const globalCodeInput=document.getElementById('globalCode');
+const DB_KEY='hzWeightAccountsV3';
+const statusEl=document.getElementById('status');
+const accountBar=document.getElementById('accountBar');
+const authPanel=document.getElementById('authPanel');
+const accNameInput=document.getElementById('accName');
+const accPassInput=document.getElementById('accPass');
 const weightInput=document.getElementById('weight');
 const dateInput=document.getElementById('date');
 const entriesBody=document.getElementById('entries');
 const addBtn=document.getElementById('addBtn');
-let tokens=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
-let activeToken=null,activeKey=null,activeDisplayName=null,measurements=[];
-function normalizeTokenName(name){return name.trim().toLocaleLowerCase('pl-PL')}
-function saveTokens(){localStorage.setItem(STORAGE_KEY,JSON.stringify(tokens))}
-function setStatus(msg,type){tokenStatus.textContent=msg;tokenStatus.className='token-status'+(type?' '+type:'')}
-function bytesToBase64(bytes){let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
-function base64ToBytes(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0))}
-async function deriveKey(password,salt){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function encryptMeasurements(items,key){const iv=crypto.getRandomValues(new Uint8Array(12));const encoded=new TextEncoder().encode(JSON.stringify(items));const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoded);return{iv:bytesToBase64(iv),ciphertext:bytesToBase64(new Uint8Array(encrypted))}}
-async function decryptMeasurements(record,key){const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:base64ToBytes(record.iv)},key,base64ToBytes(record.ciphertext));return JSON.parse(new TextDecoder().decode(decrypted))}
-function packGlobal(record){const payload={v:2,name:record.name,salt:record.salt,iv:record.iv,ciphertext:record.ciphertext};return btoa(unescape(encodeURIComponent(JSON.stringify(payload))))}
-function unpackGlobal(code){const json=decodeURIComponent(escape(atob(code.trim())));const payload=JSON.parse(json);if(!payload||!payload.salt||!payload.iv||!payload.ciphertext)throw new Error('invalid');return payload}
-async function persistActive(){if(!activeToken||!activeKey||!tokens[activeToken])return;const encrypted=await encryptMeasurements(measurements,activeKey);tokens[activeToken]={...tokens[activeToken],iv:encrypted.iv,ciphertext:encrypted.ciphertext,updatedAt:new Date().toISOString()};saveTokens()}
-function clearWorkspace(){activeToken=null;activeKey=null;activeDisplayName=null;measurements=[];lockTokenButton.disabled=true;exportTokenButton.disabled=true;addBtn.disabled=true;render(false)}
-async function activateFromRecord(keyName,record,password){const salt=base64ToBytes(record.salt);const derived=await deriveKey(password,salt);let decoded;try{decoded=await decryptMeasurements(record,derived)}catch(e){throw new Error('bad password')}if(!Array.isArray(decoded))throw new Error('bad data');measurements=decoded;activeToken=keyName;activeKey=derived;activeDisplayName=record.name;tokens[keyName]=record;saveTokens();tokenNameInput.value=record.name;tokenPasswordInput.value='';lockTokenButton.disabled=false;exportTokenButton.disabled=false;addBtn.disabled=false;setStatus('Odblokowany token: '+record.name+'. Skopiuj kod globalny, jeśli chcesz użyć go na innym urządzeniu.','ok');render(false)}
-tokenForm.addEventListener('submit',async event=>{event.preventDefault();const name=tokenNameInput.value.trim();const password=tokenPasswordInput.value;const keyName=normalizeTokenName(name);if(!name)return;if(password.length<8){setStatus('Hasło musi mieć co najmniej 8 znaków.','err');return}if(tokens[keyName]){setStatus('Token o takiej nazwie już istnieje na tym urządzeniu. Użyj „Wczytaj token”.','err');return}try{const salt=crypto.getRandomValues(new Uint8Array(16));const derived=await deriveKey(password,salt);const encrypted=await encryptMeasurements([],derived);const record={name,salt:bytesToBase64(salt),iv:encrypted.iv,ciphertext:encrypted.ciphertext,updatedAt:new Date().toISOString()};tokens[keyName]=record;saveTokens();activeToken=keyName;activeKey=derived;activeDisplayName=name;measurements=[];tokenPasswordInput.value='';lockTokenButton.disabled=false;exportTokenButton.disabled=false;addBtn.disabled=false;setStatus('Utworzono token: '+name+'. Użyj „Kopiuj kod globalny”, aby przenieść go na inne urządzenie.','ok');render(false)}catch(e){console.error(e);setStatus('Nie udało się utworzyć tokena.','err')}});
-loadTokenButton.addEventListener('click',async()=>{const name=tokenNameInput.value.trim();const password=tokenPasswordInput.value;const keyName=normalizeTokenName(name);if(!password){setStatus('Wpisz hasło tokena.','err');return}const record=tokens[keyName];if(!record){setStatus('Brak takiego tokena na tym urządzeniu. Wklej kod globalny poniżej.','err');return}try{await activateFromRecord(keyName,record,password)}catch(e){setStatus('Nieprawidłowa nazwa tokena lub hasło.','err')}});
-loadGlobalButton.addEventListener('click',async()=>{const code=globalCodeInput.value.trim();const password=tokenPasswordInput.value;if(!code){setStatus('Wklej globalny kod tokena.','err');return}if(!password){setStatus('Wpisz hasło tokena.','err');return}try{const payload=unpackGlobal(code);const keyName=normalizeTokenName(payload.name||tokenNameInput.value||'import');const record={name:payload.name||keyName,salt:payload.salt,iv:payload.iv,ciphertext:payload.ciphertext,updatedAt:new Date().toISOString()};await activateFromRecord(keyName,record,password);globalCodeInput.value=''}catch(e){console.error(e);setStatus('Nieprawidłowy kod globalny lub hasło.','err')}});
-exportTokenButton.addEventListener('click',async()=>{if(!activeToken||!tokens[activeToken])return;try{await persistActive();const code=packGlobal(tokens[activeToken]);await navigator.clipboard.writeText(code);setStatus('Skopiowano kod globalny do schowka. Wklej go na innym urządzeniu i podaj hasło.','ok')}catch(e){try{const code=packGlobal(tokens[activeToken]);globalCodeInput.value=code;setStatus('Nie udało się skopiować automatycznie – kod wstawiono w pole poniżej. Zaznacz i skopiuj ręcznie.','ok')}catch(e2){setStatus('Nie udało się wygenerować kodu globalnego.','err')}}});
-lockTokenButton.addEventListener('click',()=>{clearWorkspace();setStatus('Token zablokowany. Wczytaj go ponownie nazwą + hasłem albo kodem globalnym.');tokenPasswordInput.value=''});
+const importFile=document.getElementById('importFile');
+let accounts=loadAccounts();
+let session=null;
+let measurements=[];
+function loadAccounts(){try{return JSON.parse(localStorage.getItem(DB_KEY)||'{}')}catch{return{}}}
+function saveAccounts(){localStorage.setItem(DB_KEY,JSON.stringify(accounts))}
+function norm(name){return String(name||'').trim().toLocaleLowerCase('pl-PL')}
+function setStatus(msg,type){statusEl.textContent=msg;statusEl.className='status'+(type?' '+type:'')}
+function bytesToB64(bytes){const arr=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);let s='';const chunk=0x8000;for(let i=0;i<arr.length;i+=chunk){s+=String.fromCharCode.apply(null,arr.subarray(i,i+chunk))}return btoa(s)}
+function b64ToBytes(b64){const bin=atob(b64);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+async function deriveKey(password,saltBytes){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBytes,iterations:210000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptList(list,key){const iv=crypto.getRandomValues(new Uint8Array(12));const plain=new TextEncoder().encode(JSON.stringify(list));const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);return{iv:bytesToB64(iv),ciphertext:bytesToB64(new Uint8Array(cipher))}}
+async function decryptList(ivB64,cipherB64,key){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(ivB64)},key,b64ToBytes(cipherB64));const data=JSON.parse(new TextDecoder().decode(plain));if(!Array.isArray(data))throw new Error('not array');return data}
+async function persistSession(){if(!session)return;const enc=await encryptList(measurements,session.cryptoKey);accounts[session.keyName]={name:session.displayName,salt:session.saltB64,iv:enc.iv,ciphertext:enc.ciphertext,updatedAt:new Date().toISOString()};saveAccounts()}
+function setLoggedIn(displayName){accountBar.classList.add('show');document.getElementById('accountNameLabel').textContent=displayName;authPanel.classList.add('hidden');addBtn.disabled=false}
+function setLoggedOut(){session=null;measurements=[];accountBar.classList.remove('show');authPanel.classList.remove('hidden');addBtn.disabled=true;render(false)}
+async function loginExisting(keyName,record,password){const salt=b64ToBytes(record.salt);const key=await deriveKey(password,salt);const list=await decryptList(record.iv,record.ciphertext,key);session={keyName,displayName:record.name,cryptoKey:key,saltB64:record.salt};measurements=list;accounts[keyName]=record;saveAccounts();setLoggedIn(record.name);setStatus('Zalogowano: '+record.name+'. Możesz dodawać pomiary i pobrać kopię pliku.','ok');render(false)}
+document.getElementById('btnRegister').addEventListener('click',async()=>{const name=accNameInput.value.trim();const password=accPassInput.value;const keyName=norm(name);if(!name){setStatus('Podaj nazwę konta.','err');return}if(password.length<8){setStatus('Hasło musi mieć co najmniej 8 znaków.','err');return}if(accounts[keyName]){setStatus('Takie konto już jest na tym urządzeniu. Użyj „Zaloguj” albo innej nazwy.','err');return}try{const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(password,salt);const enc=await encryptList([],key);const record={name,salt:bytesToB64(salt),iv:enc.iv,ciphertext:enc.ciphertext,updatedAt:new Date().toISOString()};accounts[keyName]=record;saveAccounts();session={keyName,displayName:name,cryptoKey:key,saltB64:record.salt};measurements=[];accPassInput.value='';setLoggedIn(name);setStatus('Konto utworzone. Dodaj pomiary, a potem pobierz kopię pliku na inne urządzenia.','ok');render(false)}catch(e){console.error(e);setStatus('Nie udało się utworzyć konta.','err')}});
+document.getElementById('btnLogin').addEventListener('click',async()=>{const name=accNameInput.value.trim();const password=accPassInput.value;const keyName=norm(name);if(!password){setStatus('Wpisz hasło.','err');return}const record=accounts[keyName];if(!record){setStatus('Brak tego konta na tym urządzeniu. Wczytaj plik kopii (sekcja poniżej) albo załóż konto.','err');return}try{await loginExisting(keyName,record,password);accPassInput.value=''}catch(e){console.error(e);setStatus('Błędne hasło lub uszkodzone dane konta.','err')}});
+document.getElementById('btnLogout').addEventListener('click',()=>{setLoggedOut();setStatus('Wylogowano. Dane zostają zaszyfrowane na tym urządzeniu.');accPassInput.value=''});
+document.getElementById('btnExport').addEventListener('click',async()=>{if(!session)return;try{await persistSession();const record=accounts[session.keyName];const payload={format:'healthy.zone-weight-v3',name:record.name,salt:record.salt,iv:record.iv,ciphertext:record.ciphertext,exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');const safe=record.name.replace(/[^\w\-]+/g,'_').slice(0,30)||'konto';a.href=url;a.download='waga-'+safe+'.hzweight';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);setStatus('Pobrano plik kopii. Na innym urządzeniu: wybierz ten plik, wpisz hasło i kliknij „Wczytaj plik”.','ok')}catch(e){console.error(e);setStatus('Nie udało się przygotować pliku kopii.','err')}});
+document.getElementById('btnImport').addEventListener('click',async()=>{const file=importFile.files&&importFile.files[0];const password=accPassInput.value;if(!file){setStatus('Wybierz plik kopii (.hzweight).','err');return}if(!password){setStatus('Wpisz hasło konta, którym zaszyfrowano plik.','err');return}try{const text=await file.text();const payload=JSON.parse(text);if(!payload.salt||!payload.iv||!payload.ciphertext)throw new Error('bad file');const name=payload.name||accNameInput.value.trim()||'import';const keyName=norm(name);const record={name,salt:payload.salt,iv:payload.iv,ciphertext:payload.ciphertext,updatedAt:new Date().toISOString()};await loginExisting(keyName,record,password);accNameInput.value=name;accPassInput.value='';importFile.value='';setStatus('Wczytano konto z pliku: '+name+'. Pomiary są dostępne na tym urządzeniu.','ok')}catch(e){console.error(e);setStatus('Nie udało się wczytać pliku. Sprawdź hasło i czy to właściwy plik kopii.','err')}});
 const today=new Date();dateInput.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
 function dateToTimestamp(date){const[y,m,d]=date.split('-').map(Number);return new Date(y,m-1,d,12).getTime()}
 function formatTimestamp(ts){return new Date(ts).toLocaleDateString('pl-PL')}
 function formatDate(date){const[y,m,d]=date.split('-');return d+'.'+m+'.'+y}
 const chart=new Chart(document.getElementById('weightChart'),{type:'line',data:{datasets:[{label:'Waga',data:[],borderColor:'#f5c518',backgroundColor:'rgba(245,197,24,.12)',borderWidth:3,pointRadius:5,pointHoverRadius:7,pointBackgroundColor:'#f5c518',fill:true,tension:0.25}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:items=>items.length?formatTimestamp(items[0].parsed.x):'',label:ctx=>ctx.parsed.y.toLocaleString('pl-PL')+' kg'}}},scales:{x:{type:'linear',title:{display:true,text:'Data',color:'#888'},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#888',callback:v=>formatTimestamp(v),maxTicksLimit:7}},y:{title:{display:true,text:'Waga (kg)',color:'#888'},grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#888',callback:v=>v+' kg'}}}}});
-function render(shouldPersist){measurements.sort((a,b)=>a.date.localeCompare(b.date));if(shouldPersist!==false&&activeToken){persistActive().catch(()=>setStatus('Nie udało się zapisać tokena lokalnie.','err'))}chart.data.datasets[0].data=measurements.map(item=>({x:dateToTimestamp(item.date),y:item.weight}));chart.update();document.getElementById('count').textContent=measurements.length;document.getElementById('latest').textContent=measurements.length?measurements[measurements.length-1].weight.toLocaleString('pl-PL')+' kg':'—';if(measurements.length>=2){const diff=measurements[measurements.length-1].weight-measurements[0].weight;document.getElementById('change').textContent=(diff>0?'+':'')+diff.toLocaleString('pl-PL',{maximumFractionDigits:1})+' kg'}else document.getElementById('change').textContent='—';entriesBody.innerHTML='';if(!measurements.length){entriesBody.innerHTML='<tr><td class="empty" colspan="3">Nie dodano jeszcze żadnych pomiarów.</td></tr>';return}[...measurements].reverse().forEach(item=>{const row=document.createElement('tr');const dateCell=document.createElement('td');dateCell.textContent=formatDate(item.date);const weightCell=document.createElement('td');weightCell.textContent=item.weight.toLocaleString('pl-PL')+' kg';const actionCell=document.createElement('td');const btn=document.createElement('button');btn.className='btn btn-danger';btn.style.padding='7px 10px';btn.style.fontSize='13px';btn.textContent='Usuń';btn.addEventListener('click',()=>{measurements=measurements.filter(e=>e.id!==item.id);render(true)});actionCell.appendChild(btn);row.append(dateCell,weightCell,actionCell);entriesBody.appendChild(row)})}
-form.addEventListener('submit',event=>{event.preventDefault();if(!activeToken){setStatus('Najpierw utwórz token lub wczytaj istniejący.','err');return}const weight=Number(String(weightInput.value).replace(',','.'));const date=dateInput.value;if(!weight||weight<=0||!date)return;measurements.push({id:Date.now().toString()+Math.random().toString(16).slice(2),weight,date});render(true);weightInput.value='';weightInput.focus()});
-clearWorkspace();
+function render(shouldPersist){measurements.sort((a,b)=>a.date.localeCompare(b.date));if(shouldPersist!==false&&session){persistSession().catch(()=>setStatus('Nie udało się zapisać danych lokalnie.','err'))}chart.data.datasets[0].data=measurements.map(item=>({x:dateToTimestamp(item.date),y:item.weight}));chart.update();document.getElementById('count').textContent=measurements.length;document.getElementById('latest').textContent=measurements.length?measurements[measurements.length-1].weight.toLocaleString('pl-PL')+' kg':'—';if(measurements.length>=2){const diff=measurements[measurements.length-1].weight-measurements[0].weight;document.getElementById('change').textContent=(diff>0?'+':'')+diff.toLocaleString('pl-PL',{maximumFractionDigits:1})+' kg'}else document.getElementById('change').textContent='—';entriesBody.innerHTML='';if(!measurements.length){entriesBody.innerHTML='<tr><td class="empty" colspan="3">Nie dodano jeszcze żadnych pomiarów.</td></tr>';return}[...measurements].reverse().forEach(item=>{const row=document.createElement('tr');const dateCell=document.createElement('td');dateCell.textContent=formatDate(item.date);const weightCell=document.createElement('td');weightCell.textContent=item.weight.toLocaleString('pl-PL')+' kg';const actionCell=document.createElement('td');const btn=document.createElement('button');btn.className='btn btn-danger';btn.style.padding='7px 10px';btn.style.fontSize='13px';btn.textContent='Usuń';btn.addEventListener('click',()=>{measurements=measurements.filter(e=>e.id!==item.id);render(true)});actionCell.appendChild(btn);row.append(dateCell,weightCell,actionCell);entriesBody.appendChild(row)})}
+document.getElementById('weightForm').addEventListener('submit',event=>{event.preventDefault();if(!session){setStatus('Najpierw załóż konto lub zaloguj się.','err');return}const weight=Number(String(weightInput.value).replace(',','.'));const date=dateInput.value;if(!weight||weight<=0||!date)return;measurements.push({id:Date.now().toString(36)+Math.random().toString(16).slice(2),weight,date});render(true);weightInput.value='';weightInput.focus();setStatus('Zapisano pomiar. Aby przenieść dane na telefon/inny PC: „Pobierz kopię (plik)”.','ok')});
+setLoggedOut();
 </script>
 </body>
 </html>
