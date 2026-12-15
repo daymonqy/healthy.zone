@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="pl">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Potencjał masy mięśniowej – healthy.calc</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    body.calc-page { background: #0a0a0a; }
+    body.calc-page {
+      background: #0a0a0a;
+    }
 
     .calc-page .navbar {
       max-width: 440px;
@@ -91,8 +94,13 @@
       font-family: inherit;
     }
 
-    .metric input:focus { border-color: #f5c518; }
-    .metric input::placeholder { color: #555; }
+    .metric input:focus {
+      border-color: #f5c518;
+    }
+
+    .metric input::placeholder {
+      color: #555;
+    }
 
     .hint {
       font-size: 0.78rem;
@@ -116,7 +124,9 @@
       margin-top: 6px;
     }
 
-    .calc-submit:hover { background: #e0b000; }
+    .calc-submit:hover {
+      background: #e0b000;
+    }
 
     .error-msg {
       display: none;
@@ -126,7 +136,9 @@
       margin-top: 12px;
     }
 
-    .error-msg.show { display: block; }
+    .error-msg.show {
+      display: block;
+    }
 
     .result-box {
       display: none;
@@ -137,7 +149,9 @@
       background: #0f0f0f;
     }
 
-    .result-box.show { display: block; }
+    .result-box.show {
+      display: block;
+    }
 
     .result-kicker {
       color: #f5c518;
@@ -183,16 +197,28 @@
       font-size: 0.88rem;
     }
 
-    .result-row span:first-child { color: #a0a0a0; }
-    .result-row span:last-child { color: #fff; font-weight: 600; text-align: right; }
+    .result-row span:first-child {
+      color: #a0a0a0;
+    }
+
+    .result-row span:last-child {
+      color: #fff;
+      font-weight: 600;
+      text-align: right;
+    }
 
     .result-row.highlight {
       background: rgba(245, 197, 24, 0.1);
       border: 1px solid rgba(245, 197, 24, 0.25);
     }
 
-    .result-row .yes { color: #fbbf24; }
-    .result-row .no { color: #4ade80; }
+    .result-row .yes {
+      color: #fbbf24;
+    }
+
+    .result-row .no {
+      color: #4ade80;
+    }
 
     .meas-title {
       color: #f5c518;
@@ -229,7 +255,10 @@
       color: #ccc;
     }
 
-    .meas-table td { color: #fff; font-weight: 600; }
+    .meas-table td {
+      color: #fff;
+      font-weight: 600;
+    }
 
     .result-note {
       color: #777;
@@ -261,7 +290,7 @@
       padding: 20px 18px;
     }
 
-    .info-block + .info-block {
+    .info-block+.info-block {
       margin-top: 12px;
     }
 
@@ -280,7 +309,7 @@
       line-height: 1.55;
     }
 
-    .info-block p + p {
+    .info-block p+p {
       margin-top: 8px;
     }
 
@@ -298,27 +327,39 @@
     }
 
     @media (max-width: 420px) {
-      .calc-card { padding: 24px 16px 20px; }
-      .calc-card h1 { font-size: 1.35rem; }
-      .meas-table { font-size: 0.72rem; }
-      .info-block { padding: 16px 14px; }
+      .calc-card {
+        padding: 24px 16px 20px;
+      }
+
+      .calc-card h1 {
+        font-size: 1.35rem;
+      }
+
+      .meas-table {
+        font-size: 0.72rem;
+      }
+
+      .info-block {
+        padding: 16px 14px;
+      }
     }
   </style>
 </head>
+
 <body style="background:#0a0a0a;">
   <div class="container">
     <nav class="topnav">
       <a class="topnav-brand" href="index.html">healthy<span>.calc</span></a>
       <div class="topnav-actions">
         <div class="dropdown">
-      <button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
-      <div class="dropdown-menu">
-        <a href="zapotrzebowanie.html">Zapotrzebowanie kaloryczne</a>
-        <a href="woda.html">Zapotrzebowanie wody</a>
-        <a href="masa-miesniowa.html">Potencjał masy mięśniowej</a>
-        <a href="bmi.html">Kalkulator BMI</a>
-        <a href="waga.html">Historia wagi</a>
-      </div>
+          <button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
+          <div class="dropdown-menu">
+            <a href="zapotrzebowanie.html">Zapotrzebowanie kaloryczne</a>
+            <a href="woda.html">Zapotrzebowanie wody</a>
+            <a href="masa-miesniowa.html">Potencjał masy mięśniowej</a>
+            <a href="bmi.html">Kalkulator BMI</a>
+            <a href="waga.html">Historia wagi</a>
+          </div>
         </div>
         <div class="dropdown">
           <button type="button" class="dropdown-btn" aria-expanded="false">Zdrowie ▾</button>
@@ -331,109 +372,117 @@
     </nav>
 
     <div class="calc-shell">
-    <div class="calc-card">
-      <div class="calc-badge">KALKULATOR</div>
-      <h1>Potencjał masy mięśniowej</h1>
-      <p class="intro">Formuła Dr. Casey Butta – szacunek naturalnego potencjału beztłuszczowej masy ciała i obwodów (dla mężczyzn).</p>
+      <div class="calc-card">
+        <div class="calc-badge">KALKULATOR</div>
+        <h1>Potencjał masy mięśniowej</h1>
+        <p class="intro">Formuła Dr. Casey Butta – szacunek naturalnego potencjału beztłuszczowej masy ciała i obwodów
+          (dla mężczyzn).</p>
 
-      <div class="metrics-row three">
-        <div class="metric">
-          <label for="m-height">Wzrost (cm)</label>
-          <input type="number" id="m-height" placeholder="180" min="150" max="220" step="0.1">
-        </div>
-        <div class="metric">
-          <label for="m-weight">Waga (kg)</label>
-          <input type="number" id="m-weight" placeholder="70" min="45" max="180" step="0.1">
-        </div>
-        <div class="metric">
-          <label for="m-bf">% tłuszczu</label>
-          <input type="number" id="m-bf" placeholder="12" min="5" max="35" step="0.1">
-        </div>
-      </div>
-
-      <div class="metrics-row">
-        <div class="metric">
-          <label for="m-wrist">Nadgarstek (cm)</label>
-          <input type="number" id="m-wrist" placeholder="17" min="13" max="23" step="0.1">
-        </div>
-        <div class="metric">
-          <label for="m-ankle">Kostka (cm)</label>
-          <input type="number" id="m-ankle" placeholder="22" min="17" max="30" step="0.1">
-        </div>
-      </div>
-      <p class="hint">Nadgarstek: po stronie dłoni, za kostką. Kostka: najwęższe miejsce nad kostką.</p>
-
-      <button type="button" class="calc-submit" onclick="calcMuscle()">Oblicz potencjał</button>
-      <div id="error-msg" class="error-msg"></div>
-
-      <div id="result-box" class="result-box">
-        <div class="result-kicker">TWÓJ POTENCJAŁ NATURALNY</div>
-
-        <div class="result-main">
-          <div class="result-number" id="res-max-lbm">–</div>
-          <div class="result-unit">kg masa beztłuszczowa (maks. realny)</div>
-        </div>
-
-        <div class="result-rows">
-          <div class="result-row">
-            <span>Aktualna beztłuszczowa masa ciała</span>
-            <span id="res-current">–</span>
+        <div class="metrics-row three">
+          <div class="metric">
+            <label for="m-height">Wzrost (cm)</label>
+            <input type="number" id="m-height" placeholder="180" min="150" max="220" step="0.1">
           </div>
-          <div class="result-row highlight">
-            <span>Potencjał beztłuszczowej masy ciała</span>
-            <span id="res-potential">–</span>
+          <div class="metric">
+            <label for="m-weight">Waga (kg)</label>
+            <input type="number" id="m-weight" placeholder="70" min="45" max="180" step="0.1">
           </div>
-          <div class="result-row highlight">
-            <span>Do zbudowania</span>
-            <span id="res-gain">–</span>
-          </div>
-          <div class="result-row">
-            <span>Hard gainer (góra)</span>
-            <span id="res-hg-upper">–</span>
-          </div>
-          <div class="result-row">
-            <span>Hard gainer (dół)</span>
-            <span id="res-hg-lower">–</span>
-          </div>
-          <div class="result-row">
-            <span>Potencjał hard gainera</span>
-            <span id="res-hg-lbm">–</span>
-          </div>
-          <div class="result-row">
-            <span>Do zbudowania (HG)</span>
-            <span id="res-hg-gain">–</span>
+          <div class="metric">
+            <label for="m-bf">% tłuszczu</label>
+            <input type="number" id="m-bf" placeholder="12" min="5" max="35" step="0.1">
           </div>
         </div>
 
-        <div class="meas-title">PRZEWIDYWANE OBWODY (cm)</div>
-        <table class="meas-table">
-          <thead>
-            <tr>
-              <th>Partia</th>
-              <th>Min<br>HG</th>
-              <th>Realistyczny</th>
-              <th>Elite<br>natural</th>
-            </tr>
-          </thead>
-          <tbody id="meas-body"></tbody>
-        </table>
-
-        <div class="result-note">
-        HG / Hard Gainer - Osoba, która powoli buduje masę mięśniową.<br><br>
-        Szacunek na podstawie formuły Dr. Casey Butta (dane naturalnych kulturystów). Wyniki są orientacyjne – genetyka, trening i dieta mogą je zmieniać. Kalkulator przeznaczony dla mężczyzn.
+        <div class="metrics-row">
+          <div class="metric">
+            <label for="m-wrist">Nadgarstek (cm)</label>
+            <input type="number" id="m-wrist" placeholder="17" min="13" max="23" step="0.1">
+          </div>
+          <div class="metric">
+            <label for="m-ankle">Kostka (cm)</label>
+            <input type="number" id="m-ankle" placeholder="22" min="17" max="30" step="0.1">
+          </div>
         </div>
-      </div>
+        <p class="hint">Nadgarstek: po stronie dłoni, za kostką. Kostka: najwęższe miejsce nad kostką.</p>
+
+        <button type="button" class="calc-submit" onclick="calcMuscle()">Oblicz potencjał</button>
+        <div id="error-msg" class="error-msg"></div>
+
+        <div id="result-box" class="result-box">
+          <div class="result-kicker">TWÓJ POTENCJAŁ NATURALNY</div>
+
+          <div class="result-main">
+            <div class="result-number" id="res-max-lbm">–</div>
+            <div class="result-unit">kg masa beztłuszczowa (maks. realny)</div>
+          </div>
+
+          <div class="result-rows">
+            <div class="result-row">
+              <span>Aktualna beztłuszczowa masa ciała</span>
+              <span id="res-current">–</span>
+            </div>
+            <div class="result-row highlight">
+              <span>Potencjał beztłuszczowej masy ciała</span>
+              <span id="res-potential">–</span>
+            </div>
+            <div class="result-row highlight">
+              <span>Do zbudowania</span>
+              <span id="res-gain">–</span>
+            </div>
+            <div class="result-row">
+              <span>Hard gainer (góra)</span>
+              <span id="res-hg-upper">–</span>
+            </div>
+            <div class="result-row">
+              <span>Hard gainer (dół)</span>
+              <span id="res-hg-lower">–</span>
+            </div>
+            <div class="result-row">
+              <span>Potencjał hard gainera</span>
+              <span id="res-hg-lbm">–</span>
+            </div>
+            <div class="result-row">
+              <span>Do zbudowania (HG)</span>
+              <span id="res-hg-gain">–</span>
+            </div>
+          </div>
+
+          <div class="meas-title">PRZEWIDYWANE OBWODY (cm)</div>
+          <table class="meas-table">
+            <thead>
+              <tr>
+                <th>Partia</th>
+                <th>Min<br>HG</th>
+                <th>Realistyczny</th>
+                <th>Elite<br>natural</th>
+              </tr>
+            </thead>
+            <tbody id="meas-body"></tbody>
+          </table>
+
+          <div class="result-note">
+            HG / Hard Gainer - Osoba, która powoli buduje masę mięśniową.<br><br>
+            Szacunek na podstawie formuły Dr. Casey Butta (dane naturalnych kulturystów). Wyniki są orientacyjne –
+            genetyka, trening i dieta mogą je zmieniać. Kalkulator przeznaczony dla mężczyzn.
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="info-block warning">
       <h3>Ważna uwaga dotycząca stosowania płci</h3>
-      <p>Kalkulator ten przeznaczony jest wyłącznie dla mężczyzn. Badania dr. Butta i wynikające z nich formuły opracowano w oparciu o dane pochodzące od naturalnych kulturystów płci męskiej. Obecnie nie ma równoważnych kompleksowych badań ani formuły dotyczącej potencjału mięśniowego kobiet. Wzory i potencjał wzrostu mięśni u kobiet znacznie różnią się od wzorców i potencjału u mężczyzn, a zastosowanie tej formuły u kobiet nie dałoby dokładnych ani znaczących wyników.</p>
+      <p>Kalkulator ten przeznaczony jest wyłącznie dla mężczyzn. Badania dr. Butta i wynikające z nich formuły
+        opracowano w oparciu o dane pochodzące od naturalnych kulturystów płci męskiej. Obecnie nie ma równoważnych
+        kompleksowych badań ani formuły dotyczącej potencjału mięśniowego kobiet. Wzory i potencjał wzrostu mięśni u
+        kobiet znacznie różnią się od wzorców i potencjału u mężczyzn, a zastosowanie tej formuły u kobiet nie dałoby
+        dokładnych ani znaczących wyników.</p>
     </div>
 
     <div class="info-block">
       <h3>O formule</h3>
-      <p>Dr Casey Butt opracował tę formułę po szeroko zakrojonych badaniach nad naturalnymi kulturystami płci męskiej. Przeanalizował dane około 300 mistrzów kulturystyki naturalnej z lat 1947–2010. To kompleksowe badanie stanowi podstawę przewidywań kalkulatora dla mężczyzn.</p>
+      <p>Dr Casey Butt opracował tę formułę po szeroko zakrojonych badaniach nad naturalnymi kulturystami płci męskiej.
+        Przeanalizował dane około 300 mistrzów kulturystyki naturalnej z lat 1947–2010. To kompleksowe badanie stanowi
+        podstawę przewidywań kalkulatora dla mężczyzn.</p>
     </div>
 
     <div class="info-block">
@@ -441,14 +490,17 @@
       <p>Korzystając ze wzoru dr. Butta, narzędzie to szacuje:</p>
       <ul>
         <li>Twój maksymalny potencjał beztłuszczowej masy ciała</li>
-        <li>Maksymalne możliwe pomiary dla określonych części ciała (klatka piersiowa, bicepsy, przedramiona, szyja, uda, łydki)</li>
+        <li>Maksymalne możliwe pomiary dla określonych części ciała (klatka piersiowa, bicepsy, przedramiona, szyja,
+          uda, łydki)</li>
         <li>Czy możesz być „hard gainerem” czy „easy gainerem”</li>
       </ul>
     </div>
 
     <div class="info-block">
       <h3>Identyfikacja hard i easy gainerów</h3>
-      <p>Formuła dr. Butta wykorzystuje wymiary nadgarstka i kostki w stosunku do wzrostu, aby określić, czy możesz być <strong>hard gainerem</strong> (kimś, kto powoli buduje mięśnie), czy <strong>easy gainerem</strong> (kimś, kto łatwiej buduje mięśnie).</p>
+      <p>Formuła dr. Butta wykorzystuje wymiary nadgarstka i kostki w stosunku do wzrostu, aby określić, czy możesz być
+        <strong>hard gainerem</strong> (kimś, kto powoli buduje mięśnie), czy <strong>easy gainerem</strong> (kimś, kto
+        łatwiej buduje mięśnie).</p>
     </div>
 
     <div class="info-block">
@@ -464,14 +516,16 @@
     <div class="info-block">
       <h3>Rozważania i ograniczenia</h3>
       <ul>
-        <li>Kalkulator ten przeznaczony jest wyłącznie dla mężczyzn. Obecnie nie ma równoważnych badań ani formuły dotyczącej potencjału mięśniowego kobiet.</li>
+        <li>Kalkulator ten przeznaczony jest wyłącznie dla mężczyzn. Obecnie nie ma równoważnych badań ani formuły
+          dotyczącej potencjału mięśniowego kobiet.</li>
         <li>Formuła dr. Butta zakłada 10% poziom tkanki tłuszczowej, aby uzyskać maksymalne przewidywania.</li>
         <li>Poszczególne różnice w strukturze szkieletu mogą powodować odchylenia od przewidywań nawet o 3%.</li>
         <li>Prognozy te dotyczą osób naturalnych (niestosujących sterydów).</li>
         <li>Może nie być dokładne w przypadku osób o ekstremalnych typach sylwetki.</li>
         <li>Nie bierze pod uwagę takich czynników jak wiek, doświadczenie treningowe, długość mięśni czy dieta.</li>
         <li>Na pomiary może mieć wpływ poziom tkanki tłuszczowej.</li>
-        <li>Kalkulator dostarcza szacunków opartych na średnich i może nie odzwierciedlać idealnie potencjału każdej osoby.</li>
+        <li>Kalkulator dostarcza szacunków opartych na średnich i może nie odzwierciedlać idealnie potencjału każdej
+          osoby.</li>
       </ul>
     </div>
 
@@ -586,8 +640,9 @@
       }).join('');
 
       document.getElementById('result-box').classList.add('show');
-      document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('result-box').scrollIntoView({behavior: 'smooth', block: 'nearest'});
     }
   </script>
 </body>
+
 </html>
