@@ -6,48 +6,7 @@
   <title>Kalkulator BMI – healthy.calc</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    body.calc-page { background: #0a0a0a; }
-    .page-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 48px; }
-    .calc-shell { max-width: 440px; margin: 0 auto; }
-    .calc-card { background: #141414; border: 1px solid #2a2a2a; border-radius: 20px; padding: 28px 22px 24px; }
-    .calc-badge { display: inline-block; background: #f5c518; color: #000; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }
-    .calc-card h1 { font-size: 1.55rem; font-weight: 700; line-height: 1.25; margin-bottom: 10px; color: #fff; }
-    .calc-card .intro { color: #9a9a9a; font-size: 0.92rem; margin-bottom: 26px; line-height: 1.5; }
-    .metrics-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-    .metric label { display: block; font-size: 0.82rem; color: #9a9a9a; margin-bottom: 8px; }
-    .metric input { width: 100%; background: #0f0f0f; border: 1px solid #2f2f2f; color: #fff; border-radius: 12px; padding: 14px 12px; font-size: 1rem; outline: none; font-family: inherit; }
-    .metric input:focus { border-color: #f5c518; }
-    .metric input::placeholder { color: #555; }
-    .calc-submit { width: 100%; background: #f5c518; color: #111; border: none; border-radius: 12px; padding: 16px; font-size: 1.02rem; font-weight: 700; cursor: pointer; font-family: inherit; }
-    .calc-submit:hover { background: #e0b000; }
-    .error-msg { display: none; color: #f87171; font-size: 0.85rem; text-align: center; margin-top: 12px; }
-    .error-msg.show { display: block; }
-    .result-box { display: none; margin-top: 22px; border: 1.5px solid #f5c518; border-radius: 16px; padding: 22px 16px 18px; background: #0f0f0f; }
-    .result-box.show { display: block; }
-    .result-kicker { color: #f5c518; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; text-align: center; margin-bottom: 10px; }
-    .result-number { font-size: 2.6rem; font-weight: 800; text-align: center; line-height: 1.1; color: #fff; }
-    .result-category { text-align: center; font-size: 1rem; font-weight: 700; margin-top: 6px; margin-bottom: 20px; }
-    .bmi-scale-wrap { margin: 0 2px 8px; }
-    .bmi-scale { position: relative; height: 14px; border-radius: 999px; overflow: visible; display: flex; background: #222; }
-    .bmi-seg { height: 100%; }
-    .bmi-seg:first-child { border-radius: 999px 0 0 999px; }
-    .bmi-seg:last-child { border-radius: 0 999px 999px 0; }
-    .seg-under { background: #3b82f6; flex: 3.5; }
-    .seg-normal { background: #22c55e; flex: 6.5; }
-    .seg-over { background: #eab308; flex: 5; }
-    .seg-ob1 { background: #f97316; flex: 5; }
-    .seg-ob2 { background: #ef4444; flex: 5; }
-    .seg-ob3 { background: #b91c1c; flex: 5; }
-    .bmi-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #111; box-shadow: 0 0 0 2px #f5c518, 0 2px 8px rgba(0,0,0,0.5); z-index: 2; transition: left 0.35s ease; }
-    .bmi-marker-label { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); background: #f5c518; color: #111; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
-    .bmi-scale-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.68rem; color: #777; padding: 0 2px; }
-    .bmi-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #c0c0c0; background: #141414; border-radius: 8px; padding: 8px 10px; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .legend-item.active { outline: 1px solid #f5c518; background: rgba(245, 197, 24, 0.08); color: #fff; font-weight: 600; }
-    .result-note { color: #777; font-size: 0.76rem; line-height: 1.45; font-style: italic; margin-top: 14px; text-align: center; }
-    .page-footer { text-align: center; margin-top: 28px; color: #666; font-size: 0.8rem; }
-    .page-footer a { color: #f5c518; text-decoration: none; }
+   
   </style>
 </head>
 <body class="calc-page">
