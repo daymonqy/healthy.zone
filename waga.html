@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" sizes="32x32" href="hz.png">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body.calc-page{background:#0a0a0a}
 .page-wrap{max-width:820px;margin:0 auto;padding:0 16px 48px}
@@ -16,7 +17,7 @@ body.calc-page{background:#0a0a0a}
 .calc-card h2{font-size:1.05rem;font-weight:700;margin:0 0 14px;color:#fff}
 .intro{color:#9a9a9a;font-size:.92rem;margin:0 0 18px;line-height:1.5}
 .field-label{display:block;font-size:.82rem;color:#9a9a9a;margin-bottom:7px}
-input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="file"]{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:13px 12px;font-size:1rem;outline:none;font-family:inherit}
+input[type="text"],input[type="password"],input[type="number"],input[type="date"]{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:13px 12px;font-size:1rem;outline:none;font-family:inherit}
 input:focus{border-color:#f5c518}
 .login-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .btn-row{display:flex;flex-wrap:wrap;gap:10px}
@@ -29,6 +30,8 @@ input:focus{border-color:#f5c518}
 .status.ok{color:#86efac}
 .status.err{color:#fca5a5}
 .note{color:#777;font-size:.78rem;line-height:1.45;margin:10px 0 0}
+.setup-box{background:#0f0f0f;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:16px;font-size:.82rem;color:#b0b0b0;line-height:1.5}
+.setup-box summary{cursor:pointer;color:#f5c518;font-weight:700;margin-bottom:8px}
 .user-bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px;padding:12px 14px;margin-bottom:4px}
 .user-bar.show{display:flex}
 .user-bar strong{color:#f5c518}
@@ -46,7 +49,6 @@ td{color:#e8e8e8;font-size:.9rem}
 .page-footer{text-align:center;margin-top:20px;color:#666;font-size:.8rem}
 .page-footer a{color:#f5c518;text-decoration:none}
 .hidden{display:none !important}
-.divider{border:0;border-top:1px solid #2a2a2a;margin:18px 0}
 @media(max-width:640px){.login-grid,.weight-form{grid-template-columns:1fr}.chart-wrap{height:260px}}
 </style>
 </head>
@@ -77,11 +79,43 @@ td{color:#e8e8e8;font-size:.9rem}
 <div class="calc-card">
   <div class="calc-badge">TRACKER</div>
   <h1>Historia wagi</h1>
-  <p class="intro">Zaloguj się nazwą i hasłem, aby dodawać pomiary i śledzić zmiany wagi. Dane konta są szyfrowane hasłem w tej przeglądarce.</p>
+  <p class="intro">Zaloguj się nazwą i hasłem. Pomiary są w bazie w chmurze – na telefonie i komputerze te same dane po zalogowaniu.</p>
+  <details class="setup-box" id="setupBox">
+    <summary>Konfiguracja bazy (jednorazowo)</summary>
+    <p>Darmowy projekt <strong>Supabase</strong> (supabase.com):</p>
+    <ol style="margin:8px 0 8px 18px;padding:0">
+      <li>Utwórz projekt → SQL Editor → uruchom SQL poniżej.</li>
+      <li>Settings → API → skopiuj Project URL i anon public key.</li>
+      <li>Wklej poniżej i kliknij „Zapisz konfigurację”.</li>
+    </ol>
+    <pre style="background:#111;padding:10px;border-radius:8px;overflow:auto;color:#cfcfcf;font-size:.72rem;line-height:1.4">create table if not exists weight_accounts (
+  username text primary key,
+  salt text not null,
+  iv text not null,
+  ciphertext text not null,
+  updated_at timestamptz default now()
+);
+alter table weight_accounts enable row level security;
+create policy "public read" on weight_accounts for select using (true);
+create policy "public insert" on weight_accounts for insert with check (true);
+create policy "public update" on weight_accounts for update using (true);</pre>
+    <div class="login-grid" style="margin-top:12px">
+      <div>
+        <label class="field-label" for="cfgUrl">Supabase URL</label>
+        <input id="cfgUrl" type="text" placeholder="https://xxxx.supabase.co">
+      </div>
+      <div>
+        <label class="field-label" for="cfgKey">anon key</label>
+        <input id="cfgKey" type="text" placeholder="eyJhbGciOi...">
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button type="button" class="btn btn-secondary" id="btnSaveCfg">Zapisz konfigurację</button>
+    </div>
+  </details>
   <div class="user-bar" id="userBar">
     <div>Zalogowany: <strong id="userLabel">—</strong></div>
     <div class="btn-row">
-      <button type="button" class="btn btn-secondary" id="btnBackup">Pobierz kopię danych</button>
       <button type="button" class="btn btn-secondary" id="btnLogout">Wyloguj</button>
     </div>
   </div>
@@ -101,17 +135,9 @@ td{color:#e8e8e8;font-size:.9rem}
       <button type="button" class="btn btn-primary" id="btnLogin">Zaloguj</button>
       <button type="button" class="btn btn-secondary" id="btnRegister">Utwórz konto</button>
     </div>
-    <p class="note">Nie masz konta? Wpisz nazwę i hasło, potem kliknij „Utwórz konto”.</p>
-    <hr class="divider">
-    <h2>Przywróć dane z pliku</h2>
-    <label class="field-label" for="backupFile">Plik kopii (.hzweight)</label>
-    <input id="backupFile" type="file" accept=".hzweight,.json,application/json">
-    <p class="note">Jeśli przenosisz dane z innego urządzenia: wybierz plik, wpisz hasło powyżej i kliknij „Wczytaj kopię”.</p>
-    <div class="btn-row" style="margin-top:10px">
-      <button type="button" class="btn btn-secondary" id="btnRestore">Wczytaj kopię</button>
-    </div>
+    <p class="note">Konto działa na wszystkich urządzeniach. Hasło szyfruje pomiary – w bazie jest tylko szyfrogram.</p>
   </div>
-  <p class="status" id="status">Podaj nazwę i hasło, aby się zalogować lub utworzyć konto.</p>
+  <p class="status" id="status">Skonfiguruj bazę (powyżej), potem zaloguj się lub utwórz konto.</p>
 </div>
 <div class="calc-card">
   <form class="weight-form" id="weightForm">
@@ -147,7 +173,7 @@ td{color:#e8e8e8;font-size:.9rem}
 </div>
 <script src="nav.js"></script>
 <script>
-const DB_KEY='hzWeightAccountsV3';
+const CFG_KEY='hzSupabaseCfg';
 const statusEl=document.getElementById('status');
 const userBar=document.getElementById('userBar');
 const loginPanel=document.getElementById('loginPanel');
@@ -157,36 +183,38 @@ const weightInput=document.getElementById('weight');
 const dateInput=document.getElementById('date');
 const entriesBody=document.getElementById('entries');
 const addBtn=document.getElementById('addBtn');
-const backupFile=document.getElementById('backupFile');
-let accounts=loadAccounts();
-let session=null;
-let measurements=[];
-function loadAccounts(){try{return JSON.parse(localStorage.getItem(DB_KEY)||'{}')}catch{return{}}}
-function saveAccounts(){localStorage.setItem(DB_KEY,JSON.stringify(accounts))}
-function norm(name){return String(name||'').trim().toLocaleLowerCase('pl-PL')}
+const setupBox=document.getElementById('setupBox');
+let supabaseClient=null,session=null,measurements=[],saveTimer=null;
 function setStatus(msg,type){statusEl.textContent=msg;statusEl.className='status'+(type?' '+type:'')}
+function norm(name){return String(name||'').trim().toLocaleLowerCase('pl-PL')}
+function loadCfg(){try{return JSON.parse(localStorage.getItem(CFG_KEY)||'null')}catch{return null}}
+function saveCfg(url,key){localStorage.setItem(CFG_KEY,JSON.stringify({url:url.trim(),key:key.trim()}))}
+function initSupabase(){const cfg=loadCfg();if(!cfg||!cfg.url||!cfg.key){supabaseClient=null;setupBox.open=true;return false}document.getElementById('cfgUrl').value=cfg.url;document.getElementById('cfgKey').value=cfg.key;supabaseClient=window.supabase.createClient(cfg.url,cfg.key);setupBox.open=false;return true}
+document.getElementById('btnSaveCfg').addEventListener('click',()=>{const url=document.getElementById('cfgUrl').value.trim();const key=document.getElementById('cfgKey').value.trim();if(!url||!key){setStatus('Wklej URL i anon key z Supabase.','err');return}saveCfg(url,key);if(initSupabase())setStatus('Zapisano konfigurację bazy. Możesz się logować.','ok')});
 function bytesToB64(bytes){const arr=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);let s='';const chunk=0x8000;for(let i=0;i<arr.length;i+=chunk){s+=String.fromCharCode.apply(null,arr.subarray(i,i+chunk))}return btoa(s)}
 function b64ToBytes(b64){const bin=atob(b64);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
 async function deriveKey(password,saltBytes){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBytes,iterations:210000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function encryptList(list,key){const iv=crypto.getRandomValues(new Uint8Array(12));const plain=new TextEncoder().encode(JSON.stringify(list));const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);return{iv:bytesToB64(iv),ciphertext:bytesToB64(new Uint8Array(cipher))}}
 async function decryptList(ivB64,cipherB64,key){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(ivB64)},key,b64ToBytes(cipherB64));const data=JSON.parse(new TextDecoder().decode(plain));if(!Array.isArray(data))throw new Error('bad data');return data}
-async function persist(){if(!session)return;const enc=await encryptList(measurements,session.key);accounts[session.id]={name:session.name,salt:session.saltB64,iv:enc.iv,ciphertext:enc.ciphertext,updatedAt:new Date().toISOString()};saveAccounts()}
+async function dbGet(username){const{data,error}=await supabaseClient.from('weight_accounts').select('username,salt,iv,ciphertext,updated_at').eq('username',username).maybeSingle();if(error)throw error;return data}
+async function dbUpsert(row){const{error}=await supabaseClient.from('weight_accounts').upsert(row,{onConflict:'username'});if(error)throw error}
+async function persistCloud(){if(!session||!supabaseClient)return;const enc=await encryptList(measurements,session.key);await dbUpsert({username:session.id,salt:session.saltB64,iv:enc.iv,ciphertext:enc.ciphertext,updated_at:new Date().toISOString()})}
+function scheduleSave(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(()=>{persistCloud().then(()=>setStatus('Zapisano w bazie (konto: '+session.name+').','ok')).catch(err=>{console.error(err);setStatus('Błąd zapisu do bazy. Sprawdź konfigurację Supabase.','err')})},350)}
 function showLoggedIn(name){userBar.classList.add('show');document.getElementById('userLabel').textContent=name;loginPanel.classList.add('hidden');addBtn.disabled=false}
 function showLoggedOut(){session=null;measurements=[];userBar.classList.remove('show');loginPanel.classList.remove('hidden');addBtn.disabled=true;render(false)}
-async function openAccount(id,record,password){const salt=b64ToBytes(record.salt);const key=await deriveKey(password,salt);const list=await decryptList(record.iv,record.ciphertext,key);session={id,name:record.name,key,saltB64:record.salt};measurements=list;accounts[id]=record;saveAccounts();showLoggedIn(record.name);setStatus('Zalogowano jako '+record.name+'.','ok');render(false)}
-document.getElementById('btnRegister').addEventListener('click',async()=>{const name=nameInput.value.trim();const password=passInput.value;const id=norm(name);if(!name){setStatus('Podaj nazwę.','err');return}if(password.length<8){setStatus('Hasło musi mieć co najmniej 8 znaków.','err');return}if(accounts[id]){setStatus('Konto o takiej nazwie już istnieje. Użyj „Zaloguj”.','err');return}try{const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(password,salt);const enc=await encryptList([],key);const record={name,salt:bytesToB64(salt),iv:enc.iv,ciphertext:enc.ciphertext,updatedAt:new Date().toISOString()};accounts[id]=record;saveAccounts();session={id,name,key,saltB64:record.salt};measurements=[];passInput.value='';showLoggedIn(name);setStatus('Konto utworzone i zalogowano jako '+name+'.','ok');render(false)}catch(e){console.error(e);setStatus('Nie udało się utworzyć konta.','err')}});
-document.getElementById('btnLogin').addEventListener('click',async()=>{const name=nameInput.value.trim();const password=passInput.value;const id=norm(name);if(!name||!password){setStatus('Podaj nazwę i hasło.','err');return}const record=accounts[id];if(!record){setStatus('Nie znaleziono konta. Utwórz konto albo wczytaj kopię z pliku.','err');return}try{await openAccount(id,record,password);passInput.value=''}catch(e){console.error(e);setStatus('Błędne hasło.','err')}});
-document.getElementById('btnLogout').addEventListener('click',()=>{showLoggedOut();setStatus('Wylogowano. Aby zobaczyć dane, zaloguj się ponownie.');passInput.value=''});
-document.getElementById('btnBackup').addEventListener('click',async()=>{if(!session)return;try{await persist();const record=accounts[session.id];const payload={format:'healthy.zone-weight-v3',name:record.name,salt:record.salt,iv:record.iv,ciphertext:record.ciphertext,exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='waga-'+(record.name.replace(/[^\w\-]+/g,'_').slice(0,30)||'konto')+'.hzweight';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);setStatus('Pobrano kopię danych. Na innym urządzeniu wczytaj ten plik hasłem konta.','ok')}catch(e){console.error(e);setStatus('Nie udało się pobrać kopii.','err')}});
-document.getElementById('btnRestore').addEventListener('click',async()=>{const file=backupFile.files&&backupFile.files[0];const password=passInput.value;if(!file){setStatus('Wybierz plik kopii.','err');return}if(!password){setStatus('Wpisz hasło konta.','err');return}try{const payload=JSON.parse(await file.text());if(!payload.salt||!payload.iv||!payload.ciphertext)throw new Error('invalid');const name=payload.name||nameInput.value.trim()||'konto';const id=norm(name);const record={name,salt:payload.salt,iv:payload.iv,ciphertext:payload.ciphertext,updatedAt:new Date().toISOString()};await openAccount(id,record,password);nameInput.value=name;passInput.value='';backupFile.value='';setStatus('Wczytano dane i zalogowano jako '+name+'.','ok')}catch(e){console.error(e);setStatus('Nie udało się wczytać pliku. Sprawdź hasło.','err')}});
+document.getElementById('btnRegister').addEventListener('click',async()=>{if(!supabaseClient&&!initSupabase()){setStatus('Najpierw skonfiguruj bazę Supabase (sekcja u góry).','err');return}const name=nameInput.value.trim();const password=passInput.value;const id=norm(name);if(!name){setStatus('Podaj nazwę.','err');return}if(password.length<8){setStatus('Hasło min. 8 znaków.','err');return}try{setStatus('Tworzenie konta…');const existing=await dbGet(id);if(existing){setStatus('Taka nazwa jest już zajęta. Wybierz inną lub zaloguj się.','err');return}const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(password,salt);const enc=await encryptList([],key);const saltB64=bytesToB64(salt);await dbUpsert({username:id,salt:saltB64,iv:enc.iv,ciphertext:enc.ciphertext,updated_at:new Date().toISOString()});session={id,name,key,saltB64};measurements=[];passInput.value='';showLoggedIn(name);setStatus('Konto utworzone. Dane będą dostępne na każdym urządzeniu po zalogowaniu.','ok');render(false)}catch(e){console.error(e);setStatus('Nie udało się utworzyć konta. Sprawdź tabelę i polityki RLS w Supabase.','err')}});
+document.getElementById('btnLogin').addEventListener('click',async()=>{if(!supabaseClient&&!initSupabase()){setStatus('Najpierw skonfiguruj bazę Supabase (sekcja u góry).','err');return}const name=nameInput.value.trim();const password=passInput.value;const id=norm(name);if(!name||!password){setStatus('Podaj nazwę i hasło.','err');return}try{setStatus('Logowanie…');const row=await dbGet(id);if(!row){setStatus('Nie znaleziono konta o tej nazwie.','err');return}const key=await deriveKey(password,b64ToBytes(row.salt));let list;try{list=await decryptList(row.iv,row.ciphertext,key)}catch{setStatus('Błędne hasło.','err');return}session={id,name,key,saltB64:row.salt};measurements=list;passInput.value='';showLoggedIn(name);setStatus('Zalogowano. Dane pobrane z bazy.','ok');render(false)}catch(e){console.error(e);setStatus('Błąd połączenia z bazą.','err')}});
+document.getElementById('btnLogout').addEventListener('click',()=>{showLoggedOut();setStatus('Wylogowano.');passInput.value=''});
 const today=new Date();dateInput.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
 function dateToTimestamp(date){const[y,m,d]=date.split('-').map(Number);return new Date(y,m-1,d,12).getTime()}
 function formatTimestamp(ts){return new Date(ts).toLocaleDateString('pl-PL')}
 function formatDate(date){const[y,m,d]=date.split('-');return d+'.'+m+'.'+y}
 const chart=new Chart(document.getElementById('weightChart'),{type:'line',data:{datasets:[{label:'Waga',data:[],borderColor:'#f5c518',backgroundColor:'rgba(245,197,24,.12)',borderWidth:3,pointRadius:5,pointHoverRadius:7,pointBackgroundColor:'#f5c518',fill:true,tension:0.25}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:items=>items.length?formatTimestamp(items[0].parsed.x):'',label:ctx=>ctx.parsed.y.toLocaleString('pl-PL')+' kg'}}},scales:{x:{type:'linear',title:{display:true,text:'Data',color:'#888'},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#888',callback:v=>formatTimestamp(v),maxTicksLimit:7}},y:{title:{display:true,text:'Waga (kg)',color:'#888'},grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#888',callback:v=>v+' kg'}}}}});
-function render(shouldPersist){measurements.sort((a,b)=>a.date.localeCompare(b.date));if(shouldPersist!==false&&session){persist().catch(()=>setStatus('Nie udało się zapisać danych.','err'))}chart.data.datasets[0].data=measurements.map(item=>({x:dateToTimestamp(item.date),y:item.weight}));chart.update();document.getElementById('count').textContent=measurements.length;document.getElementById('latest').textContent=measurements.length?measurements[measurements.length-1].weight.toLocaleString('pl-PL')+' kg':'—';if(measurements.length>=2){const diff=measurements[measurements.length-1].weight-measurements[0].weight;document.getElementById('change').textContent=(diff>0?'+':'')+diff.toLocaleString('pl-PL',{maximumFractionDigits:1})+' kg'}else document.getElementById('change').textContent='—';entriesBody.innerHTML='';if(!session){entriesBody.innerHTML='<tr><td class="empty" colspan="3">Zaloguj się, aby zobaczyć pomiary.</td></tr>';return}if(!measurements.length){entriesBody.innerHTML='<tr><td class="empty" colspan="3">Brak pomiarów. Dodaj pierwszy.</td></tr>';return}[...measurements].reverse().forEach(item=>{const row=document.createElement('tr');const dateCell=document.createElement('td');dateCell.textContent=formatDate(item.date);const weightCell=document.createElement('td');weightCell.textContent=item.weight.toLocaleString('pl-PL')+' kg';const actionCell=document.createElement('td');const btn=document.createElement('button');btn.className='btn btn-danger';btn.style.padding='7px 10px';btn.style.fontSize='13px';btn.textContent='Usuń';btn.addEventListener('click',()=>{measurements=measurements.filter(e=>e.id!==item.id);render(true)});actionCell.appendChild(btn);row.append(dateCell,weightCell,actionCell);entriesBody.appendChild(row)})}
-document.getElementById('weightForm').addEventListener('submit',event=>{event.preventDefault();if(!session){setStatus('Najpierw się zaloguj.','err');return}const weight=Number(String(weightInput.value).replace(',','.'));const date=dateInput.value;if(!weight||weight<=0||!date)return;measurements.push({id:Date.now().toString(36)+Math.random().toString(16).slice(2),weight,date});render(true);weightInput.value='';weightInput.focus();setStatus('Zapisano pomiar na koncie '+session.name+'.','ok')});
-showLoggedOut();
+function render(shouldPersist){measurements.sort((a,b)=>a.date.localeCompare(b.date));if(shouldPersist!==false&&session)scheduleSave();chart.data.datasets[0].data=measurements.map(item=>({x:dateToTimestamp(item.date),y:item.weight}));chart.update();document.getElementById('count').textContent=measurements.length;document.getElementById('latest').textContent=measurements.length?measurements[measurements.length-1].weight.toLocaleString('pl-PL')+' kg':'—';if(measurements.length>=2){const diff=measurements[measurements.length-1].weight-measurements[0].weight;document.getElementById('change').textContent=(diff>0?'+':'')+diff.toLocaleString('pl-PL',{maximumFractionDigits:1})+' kg'}else document.getElementById('change').textContent='—';entriesBody.innerHTML='';if(!session){entriesBody.innerHTML='<tr><td class="empty" colspan="3">Zaloguj się, aby zobaczyć pomiary.</td></tr>';return}if(!measurements.length){entriesBody.innerHTML='<tr><td class="empty" colspan="3">Brak pomiarów. Dodaj pierwszy.</td></tr>';return}[...measurements].reverse().forEach(item=>{const row=document.createElement('tr');const dateCell=document.createElement('td');dateCell.textContent=formatDate(item.date);const weightCell=document.createElement('td');weightCell.textContent=item.weight.toLocaleString('pl-PL')+' kg';const actionCell=document.createElement('td');const btn=document.createElement('button');btn.className='btn btn-danger';btn.style.padding='7px 10px';btn.style.fontSize='13px';btn.textContent='Usuń';btn.addEventListener('click',()=>{measurements=measurements.filter(e=>e.id!==item.id);render(true)});actionCell.appendChild(btn);row.append(dateCell,weightCell,actionCell);entriesBody.appendChild(row)})}
+document.getElementById('weightForm').addEventListener('submit',event=>{event.preventDefault();if(!session){setStatus('Najpierw się zaloguj.','err');return}const weight=Number(String(weightInput.value).replace(',','.'));const date=dateInput.value;if(!weight||weight<=0||!date)return;measurements.push({id:Date.now().toString(36)+Math.random().toString(16).slice(2),weight,date});render(true);weightInput.value='';weightInput.focus()});
+initSupabase();showLoggedOut();
+if(supabaseClient)setStatus('Baza gotowa. Zaloguj się lub utwórz konto.');
+else setStatus('Skonfiguruj bazę Supabase (sekcja u góry), potem zaloguj się.');
 </script>
 </body>
 </html>
