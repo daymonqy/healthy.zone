@@ -24,7 +24,6 @@ input:focus,select:focus{border-color:#f5c518}
 .btn{border:none;border-radius:12px;padding:13px 16px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
 .btn-primary{background:#f5c518;color:#111}
 .btn-secondary{background:#1a1a1a;color:#e8e8e8;border:1px solid #333}
-.btn-danger{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
 .status{margin:12px 0 0;font-size:.85rem;color:#9a9a9a;line-height:1.45}
 .status.ok{color:#86efac}
 .status.err{color:#fca5a5}
@@ -64,14 +63,14 @@ input:focus,select:focus{border-color:#f5c518}
         <a href="testosteron.html">Testosteron</a>
       </div>
     </div>
-    <a class="topnav-home" href="profil.html">Konto</a>
+    <a class="topnav-home" href="index.html">STRONA GŁÓWNA</a>
   </div>
 </nav>
 
 <div class="calc-card">
   <div class="calc-badge">KONTO</div>
   <h1>Profil</h1>
-  <p class="intro">Jedno konto na całą stronę. Po zalogowaniu kalkulatory mogą korzystać z Twojej wagi, wzrostu i wieku.</p>
+  <p class="intro">Jedno konto na całą stronę. Po zalogowaniu kalkulatory mogą korzystać z Twojej wagi, wzrostu, wieku i aktywności.</p>
 
   <div class="user-bar" id="userBar">
     <div>Zalogowany: <strong id="userLabel">—</strong></div>
@@ -116,6 +115,22 @@ input:focus,select:focus{border-color:#f5c518}
         <button type="button" class="sex-btn" data-sex="female" id="sexFemale">Kobieta</button>
       </div>
     </div>
+    <div style="margin-bottom:14px">
+      <label class="field-label" for="activity">Poziom aktywności (PAL)</label>
+      <select id="activity">
+        <option value="">— wybierz —</option>
+        <option value="1.2">1.2 – bardzo niska</option>
+        <option value="1.3">1.3 – niska</option>
+        <option value="1.4">1.4 – lekka</option>
+        <option value="1.5">1.5 – umiarkowana niska</option>
+        <option value="1.6">1.6 – umiarkowana</option>
+        <option value="1.7">1.7 – wysoka</option>
+        <option value="1.8">1.8 – wysoka+</option>
+        <option value="1.9">1.9 – bardzo wysoka</option>
+        <option value="2.0">2.0 – ekstremalna</option>
+      </select>
+      <p class="note" style="margin-top:8px">Ten sam poziom PAL, którego używasz w kalkulatorach kalorii i wody.</p>
+    </div>
     <div class="btn-row">
       <button type="button" class="btn btn-primary" id="btnSaveProfile">Zapisz profil</button>
     </div>
@@ -123,6 +138,7 @@ input:focus,select:focus{border-color:#f5c518}
       <div>Wiek: <strong id="hintAge">—</strong></div>
       <div>Ostatnia waga (historia): <strong id="hintWeight">—</strong></div>
       <div>Wzrost: <strong id="hintHeight">—</strong></div>
+      <div>Aktywność (PAL): <strong id="hintActivity">—</strong></div>
     </div>
   </div>
 
@@ -151,6 +167,7 @@ function refreshUI(state) {
     const p = state.profile || {};
     document.getElementById('birthDate').value = p.birthDate || '';
     document.getElementById('height').value = p.height != null ? p.height : '';
+    document.getElementById('activity').value = p.activity || '';
     document.querySelectorAll('.sex-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.sex === p.sex);
     });
@@ -159,6 +176,7 @@ function refreshUI(state) {
       ? state.latestWeight.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kg'
       : '— (dodaj w Historii wagi)';
     document.getElementById('hintHeight').textContent = p.height != null ? p.height + ' cm' : '—';
+    document.getElementById('hintActivity').textContent = p.activity ? ('PAL ' + p.activity) : '—';
   } else {
     userBar.classList.remove('show');
     loginPanel.classList.remove('hidden');
@@ -204,7 +222,8 @@ document.getElementById('btnSaveProfile').addEventListener('click', () => {
     HZ.setProfile({
       birthDate: document.getElementById('birthDate').value,
       height: document.getElementById('height').value,
-      sex: sexBtn ? sexBtn.dataset.sex : null
+      sex: sexBtn ? sexBtn.dataset.sex : null,
+      activity: document.getElementById('activity').value
     });
     refreshUI(HZ.getState());
     setStatus('Profil zapisany w chmurze.', 'ok');
