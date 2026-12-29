@@ -32,45 +32,46 @@ document.addEventListener('DOMContentLoaded', function () {
   var actions = document.querySelector('.topnav-actions');
   if (!actions) return;
 
-  var path = (location.pathname || '').split('/').pop() || '';
-
-  // Remove text Konto links — replaced by avatar
+  // Remove any text "Konto" / profil links (avatar replaces them)
   actions.querySelectorAll('a[href="profil.html"]').forEach(function (a) {
     if (!a.classList.contains('topnav-profile')) a.remove();
   });
 
-  // Ensure home link exists (especially on profil page)
+  // Home button
   var home = actions.querySelector('a.topnav-home[href="index.html"]');
   if (!home) {
     home = document.createElement('a');
     home.className = 'topnav-home';
     home.href = 'index.html';
     home.textContent = 'STRONA GŁÓWNA';
-    actions.appendChild(home);
   }
+  home.classList.add('topnav-home');
+  home.style.order = '10';
 
-  // Profile avatar — always far right
-  var avatar = actions.querySelector('a.topnav-profile');
-  if (!avatar) {
+  // Avatar — far right
+  var avatar = document.getElementById('navAccountLink');
+  if (!avatar || !avatar.classList.contains('topnav-profile')) {
     avatar = document.createElement('a');
     avatar.className = 'topnav-profile';
-    avatar.href = 'profil.html';
     avatar.id = 'navAccountLink';
+    avatar.href = 'profil.html';
     avatar.setAttribute('aria-label', 'Konto / profil');
     avatar.title = 'Konto';
     avatar.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-      '<circle cx="12" cy="8" r="4" fill="none" stroke="#f5c518" stroke-width="1.8"/>' +
-      '<path d="M4 20c0-4.2 3.6-7 8-7s8 2.8 8 7" fill="none" stroke="#f5c518" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<circle cx="12" cy="8.2" r="3.6" fill="none" stroke="#f5c518" stroke-width="1.9"/>' +
+      '<path d="M5.2 19.5c0-3.7 3.1-6.2 6.8-6.2s6.8 2.5 6.8 6.2" fill="none" stroke="#f5c518" stroke-width="1.9" stroke-linecap="round"/>' +
       '</svg>';
-    actions.appendChild(avatar);
-  } else {
-    actions.appendChild(avatar);
   }
-  if (home) actions.insertBefore(home, avatar);
+  avatar.href = 'profil.html';
+  avatar.style.order = '20';
+
+  // Append in final order: home then avatar at end
+  actions.appendChild(home);
+  actions.appendChild(avatar);
 
   function updateLabel(state) {
-    var link = document.getElementById('navAccountLink') || document.querySelector('a.topnav-profile');
+    var link = document.getElementById('navAccountLink');
     if (!link || !state) return;
     link.title = state.loggedIn ? ('Zalogowany: ' + state.name) : 'Zaloguj się / konto';
     link.classList.toggle('is-logged', !!state.loggedIn);
@@ -78,6 +79,13 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.HZ) {
     HZ.init().then(updateLabel);
     HZ.onChange(updateLabel);
+  } else {
+    setTimeout(function () {
+      if (window.HZ) {
+        HZ.init().then(updateLabel);
+        HZ.onChange(updateLabel);
+      }
+    }, 400);
   }
 });
 
