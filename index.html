@@ -7,6 +7,39 @@
   <title>healthy.zone</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" sizes="32x32" href="hz.png">
+  <style>
+    .login-prompt {
+      display: none;
+      text-align: center;
+      margin: 0 0 22px;
+      padding: 18px 16px 16px;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+    }
+    .login-prompt.show {
+      display: block;
+    }
+    .login-prompt-title {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .login-prompt-title a {
+      color: #f5c518;
+      text-decoration: none;
+    }
+    .login-prompt-title a:hover {
+      text-decoration: underline;
+    }
+    .login-prompt-sub {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #666;
+    }
+  </style>
 </head>
 
 <body style="background:#0a0a0a;">
@@ -30,7 +63,6 @@
             <a href="testosteron.html">Testosteron</a>
           </div>
         </div>
-        <a class="topnav-home" href="profil.html">Konto</a>
         <a class="topnav-home" href="index.html">STRONA GŁÓWNA</a>
       </div>
     </nav>
@@ -41,6 +73,11 @@
       <p class="subtitle">Zapotrzebowanie kaloryczne • Woda • Potencjał masy mięśniowej • BMI • Historia wagi •
         Testosteron</p>
     </header>
+
+    <div class="login-prompt" id="loginPrompt">
+      <p class="login-prompt-title"><a href="profil.html">Zaloguj się</a></p>
+      <p class="login-prompt-sub">Załóż konto, aby zapisywać dane i szybciej korzystać z funkcji strony — waga, wzrost, wiek i aktywność uzupełnią kalkulatory jednym kliknięciem.</p>
+    </div>
 
     <section class="card">
       <h2>Wybierz co cię interesuje</h2>
@@ -88,6 +125,22 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>
   <script src="nav.js"></script>
+  <script>
+    (function () {
+      var prompt = document.getElementById('loginPrompt');
+      function update(state) {
+        if (!prompt) return;
+        if (state && state.loggedIn) prompt.classList.remove('show');
+        else prompt.classList.add('show');
+      }
+      if (window.HZ) {
+        HZ.init().then(update);
+        HZ.onChange(update);
+      } else {
+        prompt.classList.add('show');
+      }
+    })();
+  </script>
 </body>
 
 </html>
