@@ -17,8 +17,9 @@ body.calc-page{background:#0a0a0a}
 .calc-card h2{font-size:1.05rem;font-weight:700;margin:0 0 14px;color:#fff}
 .intro{color:#9a9a9a;font-size:.92rem;margin:0 0 18px;line-height:1.5}
 .field-label{display:block;font-size:.82rem;color:#9a9a9a;margin-bottom:7px}
-input[type=text],input[type=password],input[type=number],input[type=date],input[type=time]{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:13px 12px;font-size:1rem;outline:none;font-family:inherit}
-input:focus{border-color:#f5c518}
+input[type=text],input[type=password],input[type=number],input[type=date],select{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:13px 12px;font-size:1rem;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:#f5c518}
+select{cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 18px) calc(1em + 2px),calc(100% - 13px) calc(1em + 2px);background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .login-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .btn-row{display:flex;flex-wrap:wrap;gap:10px}
 .btn{border:none;border-radius:12px;padding:13px 16px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
@@ -42,6 +43,13 @@ input:focus{border-color:#f5c518}
 .stat{flex:1;min-width:120px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px;padding:12px}
 .stat span{display:block;color:#888;font-size:.75rem;margin-bottom:6px}
 .stat strong{font-size:1.2rem;color:#fff}
+.chart-filters{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filter-row .filter-label{font-size:.78rem;color:#888;margin-right:4px;min-width:52px}
+.chip{appearance:none;border:1px solid #333;background:#0f0f0f;color:#c0c0c0;border-radius:999px;padding:7px 12px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:#555}
+.chip.active{background:rgba(245,197,24,.12);border-color:#f5c518;color:#f5c518}
+.chip input{display:none}
 .chart-wrap{position:relative;height:320px;background:#0f0f0f;border-radius:14px;padding:12px;border:1px solid #222}
 table{width:100%;border-collapse:collapse}
 th,td{padding:11px 8px;text-align:left;border-bottom:1px solid #222}
@@ -131,8 +139,13 @@ CREATE POLICY "public update" ON public.weight_accounts FOR UPDATE USING (true);
       <input id="date" type="date" required>
     </div>
     <div>
-      <label class="field-label" for="time">Godzina <span style="color:#666;font-weight:400">(opcjonalnie)</span></label>
-      <input id="time" type="time" step="60">
+      <label class="field-label" for="period">Pora dnia</label>
+      <select id="period">
+        <option value="brak">Brak</option>
+        <option value="poranek">Poranek</option>
+        <option value="popoludnie">Popołudnie</option>
+        <option value="wieczor">Wieczór</option>
+      </select>
     </div>
     <button type="submit" class="btn btn-primary" id="addBtn" disabled>Dodaj pomiar</button>
   </form>
@@ -142,6 +155,21 @@ CREATE POLICY "public update" ON public.weight_accounts FOR UPDATE USING (true);
     <div class="stat"><span>Liczba pomiarów</span><strong id="count">0</strong></div>
     <div class="stat"><span>Ostatni pomiar</span><strong id="latest">—</strong></div>
     <div class="stat"><span>Zmiana od pierwszego</span><strong id="change">—</strong></div>
+  </div>
+  <div class="chart-filters">
+    <div class="filter-row" id="rangeFilters">
+      <span class="filter-label">Okres</span>
+      <button type="button" class="chip active" data-range="all">Wszystko</button>
+      <button type="button" class="chip" data-range="month">Miesiąc</button>
+      <button type="button" class="chip" data-range="year">Rok</button>
+    </div>
+    <div class="filter-row" id="periodFilters">
+      <span class="filter-label">Pora</span>
+      <label class="chip active"><input type="checkbox" value="poranek" checked> Poranek</label>
+      <label class="chip active"><input type="checkbox" value="popoludnie" checked> Popołudnie</label>
+      <label class="chip active"><input type="checkbox" value="wieczor" checked> Wieczór</label>
+      <label class="chip active"><input type="checkbox" value="brak" checked> Brak</label>
+    </div>
   </div>
   <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
 </div>
@@ -167,12 +195,15 @@ const nameInput = document.getElementById('loginName');
 const passInput = document.getElementById('loginPass');
 const weightInput = document.getElementById('weight');
 const dateInput = document.getElementById('date');
-const timeInput = document.getElementById('time');
+const periodInput = document.getElementById('period');
 const entriesBody = document.getElementById('entries');
 const addBtn = document.getElementById('addBtn');
 const setupBox = document.getElementById('setupBox');
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let session = null, measurements = [], saveTimer = null, dbReady = false, editId = null;
+let chartRange = 'all';
+let chartPeriods = new Set(['poranek','popoludnie','wieczor','brak']);
+const PERIOD_LABEL = { brak: 'Brak', poranek: 'Poranek', popoludnie: 'Popołudnie', wieczor: 'Wieczór' };
 function setStatus(msg, type){ statusEl.textContent = msg; statusEl.className = 'status' + (type ? ' ' + type : ''); }
 function norm(name){ return String(name || '').trim().toLocaleLowerCase('pl-PL'); }
 function bytesToB64(bytes){ const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes); let s = ''; const chunk = 0x8000; for (let i = 0; i < arr.length; i += chunk) s += String.fromCharCode.apply(null, arr.subarray(i, i + chunk)); return btoa(s); }
@@ -186,7 +217,26 @@ async function checkDb(){ try { const { error } = await supabaseClient.from('wei
 async function persistCloud(){ if (!session || !dbReady) return; const enc = await encryptList(measurements, session.key); await dbUpsert({ username: session.id, salt: session.saltB64, iv: enc.iv, ciphertext: enc.ciphertext, updated_at: new Date().toISOString() }); }
 function scheduleSave(){ if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(() => { persistCloud().then(() => setStatus('Zapisano w chmurze (konto: ' + session.name + ').', 'ok')).catch(err => { console.error(err); setStatus('Błąd zapisu do bazy.', 'err'); }); }, 350); }
 function showLoggedIn(name){ userBar.classList.add('show'); document.getElementById('userLabel').textContent = name; loginPanel.classList.add('hidden'); addBtn.disabled = false; }
-function showLoggedOut(){ session = null; measurements = []; editId = null; addBtn.textContent = 'Dodaj pomiar'; userBar.classList.remove('show'); loginPanel.classList.remove('hidden'); addBtn.disabled = true; render(false); }
+function showLoggedOut(){ session = null; measurements = []; editId = null; addBtn.textContent = 'Dodaj pomiar'; periodInput.value = 'brak'; userBar.classList.remove('show'); loginPanel.classList.remove('hidden'); addBtn.disabled = true; render(false); }
+function normalizePeriod(item){
+  if (item.period && PERIOD_LABEL[item.period]) return item.period;
+  if (item.time) {
+    const h = parseInt(String(item.time).split(':')[0], 10);
+    if (!Number.isNaN(h)) {
+      if (h >= 5 && h < 12) return 'poranek';
+      if (h >= 12 && h < 17) return 'popoludnie';
+      if (h >= 17 || h < 5) return 'wieczor';
+    }
+  }
+  return 'brak';
+}
+function migrateMeasurements(list){
+  return list.map(item => {
+    const period = normalizePeriod(item);
+    const { time, ...rest } = item;
+    return { ...rest, period };
+  });
+}
 document.getElementById('btnRegister').addEventListener('click', async () => {
   if (!dbReady) { setStatus('Najpierw nadaj uprawnienia w Supabase (SQL z ramki).', 'err'); return; }
   const name = nameInput.value.trim(); const password = passInput.value; const id = norm(name);
@@ -214,8 +264,10 @@ document.getElementById('btnLogin').addEventListener('click', async () => {
     if (!row) { setStatus('Nie znaleziono konta o tej nazwie.', 'err'); return; }
     const key = await deriveKey(password, b64ToBytes(row.salt));
     let list; try { list = await decryptList(row.iv, row.ciphertext, key); } catch { setStatus('Błędne hasło.', 'err'); return; }
-    session = { id, name, key, saltB64: row.salt }; measurements = list; passInput.value = '';
-    showLoggedIn(name); setStatus('Zalogowano. Dane z chmury.', 'ok'); render(false);
+    session = { id, name, key, saltB64: row.salt };
+    measurements = migrateMeasurements(list);
+    passInput.value = '';
+    showLoggedIn(name); setStatus('Zalogowano. Dane z chmury.', 'ok'); render(true);
   } catch (e) { console.error(e); setStatus('Błąd połączenia z bazą.', 'err'); }
 });
 document.getElementById('btnLogout').addEventListener('click', () => { showLoggedOut(); setStatus('Wylogowano.'); passInput.value = ''; });
@@ -223,50 +275,98 @@ const today = new Date();
 dateInput.value = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
 function dateToTimestamp(date){ const [y,m,d] = date.split('-').map(Number); return new Date(y, m-1, d, 12).getTime(); }
 function formatTimestamp(ts){ return new Date(ts).toLocaleDateString('pl-PL'); }
-function timeEmoji(time){
-  if (!time) return '⚖️';
-  const h = parseInt(String(time).split(':')[0], 10);
-  if (Number.isNaN(h)) return '⚖️';
-  if (h >= 5 && h < 9) return '🌅';
-  if (h >= 9 && h < 12) return '☀️';
-  if (h >= 12 && h < 17) return '🌤️';
-  if (h >= 17 && h < 21) return '🌇';
-  return '🌙';
-}
-function formatTime(time){
-  if (!time) return '';
-  const parts = String(time).split(':');
-  if (parts.length < 2) return time;
-  return parts[0].padStart(2,'0') + ':' + parts[1].padStart(2,'0');
-}
-function sortKey(item){ return item.date + 'T' + (item.time || '12:00'); }
+function sortKey(item){ return item.date + 'T' + (item.period || 'brak'); }
 function formatWeight(w){
   const n = Number(w);
   if (!Number.isFinite(n)) return '—';
   return n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function formatDate(date){ const [y,m,d] = date.split('-'); return d + '.' + m + '.' + y; }
-const chart = new Chart(document.getElementById('weightChart'), { type: 'line', data: { datasets: [{ label: 'Waga', data: [], borderColor: '#f5c518', backgroundColor: 'rgba(245,197,24,.12)', borderWidth: 3, pointRadius: 5, pointHoverRadius: 7, pointBackgroundColor: '#f5c518', fill: true, tension: 0.25 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => items.length ? formatTimestamp(items[0].parsed.x) : '', label: ctx => formatWeight(ctx.parsed.y) + ' kg' } } }, scales: { x: { type: 'linear', title: { display: true, text: 'Data', color: '#888' }, grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#888', callback: v => formatTimestamp(v), maxTicksLimit: 7 } }, y: { title: { display: true, text: 'Waga (kg)', color: '#888' }, grid: { color: 'rgba(255,255,255,.06)' }, ticks: { color: '#888', callback: v => v + ' kg' } } } } });
+function formatPeriod(p){ return PERIOD_LABEL[p] || PERIOD_LABEL.brak; }
+function filteredForChart(){
+  const now = new Date();
+  let list = measurements.slice();
+  if (chartRange === 'month') {
+    const from = new Date(now.getFullYear(), now.getMonth(), 1);
+    list = list.filter(item => dateToTimestamp(item.date) >= from.getTime());
+  } else if (chartRange === 'year') {
+    const from = new Date(now.getFullYear(), 0, 1);
+    list = list.filter(item => dateToTimestamp(item.date) >= from.getTime());
+  }
+  list = list.filter(item => chartPeriods.has(normalizePeriod(item)));
+  return list;
+}
+document.getElementById('rangeFilters').addEventListener('click', e => {
+  const btn = e.target.closest('[data-range]');
+  if (!btn) return;
+  chartRange = btn.dataset.range;
+  document.querySelectorAll('#rangeFilters .chip').forEach(el => el.classList.toggle('active', el === btn));
+  updateChartOnly();
+});
+document.getElementById('periodFilters').addEventListener('change', e => {
+  const input = e.target;
+  if (input.type !== 'checkbox') return;
+  const label = input.closest('.chip');
+  if (input.checked) {
+    chartPeriods.add(input.value);
+    if (label) label.classList.add('active');
+  } else {
+    chartPeriods.delete(input.value);
+    if (label) label.classList.remove('active');
+  }
+  if (chartPeriods.size === 0) {
+    input.checked = true;
+    chartPeriods.add(input.value);
+    if (label) label.classList.add('active');
+    setStatus('Zostaw co najmniej jedną porę na wykresie.', 'err');
+  }
+  updateChartOnly();
+});
+const chart = new Chart(document.getElementById('weightChart'), {
+  type: 'line',
+  data: { datasets: [{ label: 'Waga', data: [], borderColor: '#f5c518', backgroundColor: 'rgba(245,197,24,.12)', borderWidth: 3, pointRadius: 5, pointHoverRadius: 7, pointBackgroundColor: '#f5c518', fill: true, tension: 0.25 }] },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: items => items.length ? formatTimestamp(items[0].parsed.x) : '',
+          label: ctx => formatWeight(ctx.parsed.y) + ' kg'
+        }
+      }
+    },
+    scales: {
+      x: { type: 'linear', title: { display: true, text: 'Data', color: '#888' }, grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#888', callback: v => formatTimestamp(v), maxTicksLimit: 7 } },
+      y: { title: { display: true, text: 'Waga (kg)', color: '#888' }, grid: { color: 'rgba(255,255,255,.06)' }, ticks: { color: '#888', callback: v => v + ' kg' } }
+    }
+  }
+});
+function updateChartOnly(){
+  const filtered = filteredForChart().sort((a,b) => sortKey(a).localeCompare(sortKey(b)));
+  chart.data.datasets[0].data = filtered.map(item => ({ x: dateToTimestamp(item.date), y: item.weight }));
+  chart.update();
+}
 function render(shouldPersist){
   measurements.sort((a,b) => sortKey(a).localeCompare(sortKey(b)));
   if (shouldPersist !== false && session) scheduleSave();
-  chart.data.datasets[0].data = measurements.map(item => ({ x: dateToTimestamp(item.date), y: item.weight }));
-  chart.update();
+  updateChartOnly();
   document.getElementById('count').textContent = measurements.length;
   document.getElementById('latest').textContent = measurements.length ? formatWeight(measurements[measurements.length-1].weight) + ' kg' : '—';
-  if (measurements.length >= 2) { const diff = measurements[measurements.length-1].weight - measurements[0].weight; document.getElementById('change').textContent = (diff > 0 ? '+' : '') + diff.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kg'; }
-  else document.getElementById('change').textContent = '—';
+  if (measurements.length >= 2) {
+    const diff = measurements[measurements.length-1].weight - measurements[0].weight;
+    document.getElementById('change').textContent = (diff > 0 ? '+' : '') + diff.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kg';
+  } else document.getElementById('change').textContent = '—';
   entriesBody.innerHTML = '';
   if (!session) { entriesBody.innerHTML = '<tr><td class="empty" colspan="4">Zaloguj się, aby zobaczyć pomiary.</td></tr>'; return; }
   if (!measurements.length) { entriesBody.innerHTML = '<tr><td class="empty" colspan="4">Brak pomiarów. Dodaj pierwszy.</td></tr>'; return; }
   [...measurements].reverse().forEach(item => {
+    const period = normalizePeriod(item);
     const row = document.createElement('tr');
     const dateCell = document.createElement('td');
-    dateCell.textContent = formatDate(item.date) + (item.time ? ' ' + formatTime(item.time) : '');
+    dateCell.textContent = formatDate(item.date);
     const poraCell = document.createElement('td');
-    poraCell.textContent = timeEmoji(item.time);
-    poraCell.style.fontSize = '1.15rem';
-    poraCell.title = item.time ? formatTime(item.time) : 'Bez godziny';
+    poraCell.textContent = formatPeriod(period);
     const weightCell = document.createElement('td');
     weightCell.textContent = formatWeight(item.weight) + ' kg';
     const actionCell = document.createElement('td');
@@ -281,10 +381,10 @@ function render(shouldPersist){
       editId = item.id;
       weightInput.value = Number(item.weight).toFixed(2);
       dateInput.value = item.date;
-      timeInput.value = item.time || '';
+      periodInput.value = period;
       addBtn.textContent = 'Zapisz zmiany';
       weightInput.focus();
-      setStatus('Edytujesz pomiar z ' + formatDate(item.date) + (item.time ? ' ' + formatTime(item.time) : '') + '.', 'ok');
+      setStatus('Edytujesz pomiar z ' + formatDate(item.date) + ' (' + formatPeriod(period) + ').', 'ok');
       weightInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     const btn = document.createElement('button');
@@ -297,7 +397,7 @@ function render(shouldPersist){
         editId = null;
         addBtn.textContent = 'Dodaj pomiar';
         weightInput.value = '';
-        timeInput.value = '';
+        periodInput.value = 'brak';
       }
       measurements = measurements.filter(e => e.id !== item.id);
       render(true);
@@ -312,22 +412,22 @@ document.getElementById('weightForm').addEventListener('submit', event => {
   if (!session) { setStatus('Najpierw się zaloguj.', 'err'); return; }
   const weight = Math.round(Number(String(weightInput.value).replace(',', '.')) * 100) / 100;
   const date = dateInput.value;
-  const time = (timeInput.value || '').trim() || null;
+  const period = periodInput.value || 'brak';
   if (!weight || weight <= 0 || !date) return;
   if (editId) {
     const idx = measurements.findIndex(e => e.id === editId);
     if (idx >= 0) {
-      measurements[idx] = { ...measurements[idx], weight, date, time };
+      measurements[idx] = { id: measurements[idx].id, weight, date, period };
       setStatus('Zaktualizowano pomiar.', 'ok');
     }
     editId = null;
     addBtn.textContent = 'Dodaj pomiar';
   } else {
-    measurements.push({ id: Date.now().toString(36) + Math.random().toString(16).slice(2), weight, date, time });
+    measurements.push({ id: Date.now().toString(36) + Math.random().toString(16).slice(2), weight, date, period });
   }
   render(true);
   weightInput.value = '';
-  timeInput.value = '';
+  periodInput.value = 'brak';
   weightInput.focus();
 });
 showLoggedOut();
