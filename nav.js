@@ -39,3 +39,28 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+
+/* Konto w nawigacji */
+document.addEventListener('DOMContentLoaded', function () {
+  var actions = document.querySelector('.topnav-actions');
+  if (!actions) return;
+  if (actions.querySelector('a[href="profil.html"]')) return;
+  var link = document.createElement('a');
+  link.className = 'topnav-home';
+  link.href = 'profil.html';
+  link.id = 'navAccountLink';
+  link.textContent = 'Konto';
+  var home = actions.querySelector('a.topnav-home[href="index.html"]');
+  if (home) actions.insertBefore(link, home);
+  else actions.appendChild(link);
+
+  function updateLabel(state) {
+    if (!state) return;
+    link.textContent = state.loggedIn ? (state.name || 'Konto') : 'Konto';
+    link.title = state.loggedIn ? 'Zalogowany: ' + state.name : 'Zaloguj się';
+  }
+  if (window.HZ) {
+    HZ.init().then(updateLabel);
+    HZ.onChange(updateLabel);
+  }
+});
