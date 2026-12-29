@@ -83,6 +83,34 @@ body {
   background: var(--accent-hover);
 }
 
+.topnav-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #1a1a1a;
+  border: 1.5px solid #333;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+  margin-left: 2px;
+}
+.topnav-profile:hover {
+  border-color: var(--accent);
+  background: rgba(245, 197, 24, 0.12);
+}
+.topnav-profile svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.topnav-profile.is-logged {
+  border-color: var(--accent);
+  background: rgba(245, 197, 24, 0.15);
+}
+
 /* Dropdown */
 .dropdown {
   position: relative;
