@@ -1,6 +1,6 @@
 /**
  * healthy.zone – wspólne konto (Supabase + szyfrowanie AES-GCM)
- * Profil: data urodzenia, wzrost, płeć + historia wagi
+ * Profil: data urodzenia, wzrost, płeć, aktywność + historia wagi
  */
 (function (global) {
   const SUPABASE_URL = 'https://msjvyhaptqgodkgessio.supabase.co';
@@ -9,7 +9,7 @@
 
   let supabaseClient = null;
   let session = null;
-  let profile = { birthDate: '', height: null, sex: null };
+  let profile = { birthDate: '', height: null, sex: null, activity: null };
   let measurements = [];
   let saveTimer = null;
   let dbReady = false;
@@ -92,14 +92,19 @@
 
   function parsePayload(data) {
     if (Array.isArray(data)) {
-      return { profile: { birthDate: '', height: null, sex: null }, measurements: data };
+      return { profile: { birthDate: '', height: null, sex: null, activity: null }, measurements: data };
     }
     const p = data && data.profile ? data.profile : {};
     return {
       profile: {
         birthDate: p.birthDate || '',
         height: p.height != null && p.height !== '' ? Number(p.height) : null,
-        sex: p.sex === 'male' || p.sex === 'female' ? p.sex : null
+        sex: p.sex === 'male' || p.sex === 'female' ? p.sex : null,
+        activity: (function () {
+          var v = p.activity != null ? String(p.activity) : (p.pal != null ? String(p.pal) : '');
+          var n = parseFloat(v);
+          return Number.isFinite(n) && n >= 1.2 && n <= 2.0 ? (Math.round(n * 10) / 10).toFixed(1) : null;
+        })()
       },
       measurements: Array.isArray(data && data.measurements) ? data.measurements : []
     };
@@ -226,7 +231,7 @@
     const key = await deriveKey(password, salt);
     const saltB64 = bytesToB64(salt);
     session = { id, name: name.trim(), key, saltB64 };
-    profile = { birthDate: '', height: null, sex: null };
+    profile = { birthDate: '', height: null, sex: null, activity: null };
     measurements = [];
     const enc = await encryptPayload(key);
     await dbUpsert({
@@ -264,7 +269,7 @@
 
   async function logout() {
     session = null;
-    profile = { birthDate: '', height: null, sex: null };
+    profile = { birthDate: '', height: null, sex: null, activity: null };
     measurements = [];
     try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
     emit();
@@ -279,6 +284,14 @@
     }
     if (partial.sex !== undefined) {
       profile.sex = partial.sex === 'male' || partial.sex === 'female' ? partial.sex : null;
+    }
+    if (partial.activity !== undefined || partial.pal !== undefined) {
+      var raw = partial.activity !== undefined ? partial.activity : partial.pal;
+      if (raw === '' || raw == null) profile.activity = null;
+      else {
+        var n = parseFloat(String(raw));
+        profile.activity = Number.isFinite(n) && n >= 1.2 && n <= 2.0 ? (Math.round(n * 10) / 10).toFixed(1) : null;
+      }
     }
     scheduleSave();
     emit();
