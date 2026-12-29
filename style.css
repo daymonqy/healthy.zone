@@ -62,7 +62,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
 }
 
@@ -77,6 +77,7 @@ body {
   border-radius: 999px;
   white-space: nowrap;
   transition: background 0.15s;
+  order: 10;
 }
 
 .topnav-home:hover {
@@ -96,6 +97,7 @@ body {
   flex-shrink: 0;
   transition: border-color 0.15s, background 0.15s;
   margin-left: 2px;
+  order: 20;
 }
 .topnav-profile:hover {
   border-color: var(--accent);
