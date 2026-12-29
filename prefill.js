@@ -26,6 +26,22 @@
     btn.classList.add('active');
     return true;
   }
+  function applyActivity(activity) {
+    if (activity == null || activity === '') return false;
+    var val = String(activity);
+    var btn = document.querySelector('.pal-btn[data-pal="' + val + '"]');
+    if (!btn) {
+      var n = parseFloat(val);
+      if (Number.isFinite(n)) btn = document.querySelector('.pal-btn[data-pal="' + n.toFixed(1) + '"]');
+    }
+    if (!btn) return false;
+    if (typeof setPal === 'function') {
+      try { setPal(btn); return true; } catch (e) {}
+    }
+    document.querySelectorAll('.pal-btn').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    return true;
+  }
 
   function fillFromState(state, force) {
     if (!state || !state.loggedIn) return { ok: false, reason: 'login' };
@@ -43,11 +59,13 @@
       if (setVal('w-age', age, force)) n++;
       if (setVal('w-weight', w, force)) n++;
       if (applySex(sex)) n++;
+      if (applyActivity(state.profile && state.profile.activity)) n++;
     } else if (path.indexOf('zapotrzebowanie') >= 0) {
       if (setVal('calc-age', age, force)) n++;
       if (setVal('calc-height', h, force)) n++;
       if (setVal('calc-weight', w, force)) n++;
       if (applySex(sex)) n++;
+      if (applyActivity(state.profile && state.profile.activity)) n++;
     } else if (path.indexOf('masa') >= 0) {
       if (setVal('m-height', h, force)) n++;
       if (setVal('m-weight', w, force)) n++;
@@ -96,9 +114,8 @@
     box.appendChild(btn);
     box.appendChild(msg);
 
-    if (host) {
-      host.insertAdjacentElement('afterend', box);
-    } else {
+    if (host) host.insertAdjacentElement('afterend', box);
+    else {
       var card = document.querySelector('.calc-card, .calc-shell');
       if (card) card.insertBefore(box, card.firstChild);
     }
