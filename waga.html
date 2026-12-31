@@ -180,6 +180,12 @@ td{color:#e8e8e8;font-size:.9rem}
         <input type="date" id="rangeTo">
       </div>
     </div>
+    <div style="margin:12px 0 14px;padding:12px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:#e8e8e8;font-size:.9rem">
+        <input type="checkbox" id="toggleShowGoal" style="width:18px;height:18px;accent-color:#f5c518">
+        Pokaż cel wagowy na wykresie
+      </label>
+    </div>
     <p class="field-label">Pora dnia</p>
     <div class="btn-row" style="margin-bottom:12px">
       <button type="button" class="chip active" data-period="all">Wszystkie pory</button>
@@ -205,6 +211,8 @@ const loginHint=document.getElementById('loginHint');
 const addBtn=document.getElementById('addBtn');
 let measurements=[],editId=null,rangeMode='all',periodFilter='all';
 let customFrom='',customTo='';
+let showGoalLine=true;
+try{const sg=localStorage.getItem('hz_show_goal_chart');if(sg==='0')showGoalLine=false;}catch(e){}
 
 function setStatus(msg,type){
   const el=document.getElementById('status');
@@ -325,7 +333,7 @@ function updateChartOnly(){
   const goal=getGoalWeight();
   const legend=document.getElementById('goalLegend');
 
-  if(goal!=null){
+  if(goal!=null&&showGoalLine){
     let minX,maxX;
     if(filtered.length){
       const xs=filtered.map(i=>dateToTimestamp(i.date));
@@ -441,6 +449,8 @@ function showCustomRange(show){
 document.getElementById('btnFilters').addEventListener('click',()=>{
   document.getElementById('filtersModal').classList.add('show');
   showCustomRange(rangeMode==='custom');
+  const tg=document.getElementById('toggleShowGoal');
+  if(tg)tg.checked=showGoalLine;
 });
 document.getElementById('btnCloseFilters').addEventListener('click',()=>{
   document.getElementById('filtersModal').classList.remove('show');
@@ -470,6 +480,11 @@ document.getElementById('btnApplyFilters').addEventListener('click',()=>{
       return;
     }
   }
+  const tg=document.getElementById('toggleShowGoal');
+  if(tg){
+    showGoalLine=!!tg.checked;
+    try{localStorage.setItem('hz_show_goal_chart',showGoalLine?'1':'0')}catch(e){}
+  }
   updateChartOnly();
   document.getElementById('filtersModal').classList.remove('show');
   setStatus('Filtry zastosowane.','ok');
@@ -479,7 +494,7 @@ document.getElementById('btnPrintChart').addEventListener('click',()=>{
   const goal=getGoalWeight();
   const filtered=filteredForChart().sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
   let lines=['Historia wagi – healthy.zone','Zakres: '+document.getElementById('filterSummary').textContent];
-  if(goal!=null)lines.push('Cel wagowy: '+goal.toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:2})+' kg');
+  if(goal!=null&&showGoalLine)lines.push('Cel wagowy: '+goal.toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:2})+' kg');
   lines.push('Liczba pomiarów na wykresie: '+filtered.length);
   if(filtered.length){
     const first=filtered[0],last=filtered[filtered.length-1];
