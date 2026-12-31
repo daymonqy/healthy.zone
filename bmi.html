@@ -8,290 +8,51 @@
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" sizes="32x32" href="hz.png">
   <style>
-    body.calc-page {
-      background: #0a0a0a;
-    }
-
-    .page-wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 0 16px 48px;
-    }
-
-    .calc-shell {
-      max-width: 440px;
-      margin: 0 auto;
-    }
-
-    .calc-card {
-      background: #141414;
-      border: 1px solid #2a2a2a;
-      border-radius: 20px;
-      padding: 28px 22px 24px;
-    }
-
-    .calc-badge {
-      display: inline-block;
-      background: #f5c518;
-      color: #000;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-    }
-
-    .calc-card h1 {
-      font-size: 1.55rem;
-      font-weight: 700;
-      line-height: 1.25;
-      margin-bottom: 10px;
-      color: #fff;
-    }
-
-    .calc-card .intro {
-      color: #9a9a9a;
-      font-size: 0.92rem;
-      margin-bottom: 26px;
-      line-height: 1.5;
-    }
-
-    .metrics-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .metric label {
-      display: block;
-      font-size: 0.82rem;
-      color: #9a9a9a;
-      margin-bottom: 8px;
-    }
-
-    .metric input {
-      width: 100%;
-      background: #0f0f0f;
-      border: 1px solid #2f2f2f;
-      color: #fff;
-      border-radius: 12px;
-      padding: 14px 12px;
-      font-size: 1rem;
-      outline: none;
-      font-family: inherit;
-    }
-
-    .metric input:focus {
-      border-color: #f5c518;
-    }
-
-    .metric input::placeholder {
-      color: #555;
-    }
-
-    .calc-submit {
-      width: 100%;
-      background: #f5c518;
-      color: #111;
-      border: none;
-      border-radius: 12px;
-      padding: 16px;
-      font-size: 1.02rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .calc-submit:hover {
-      background: #e0b000;
-    }
-
-    .error-msg {
-      display: none;
-      color: #f87171;
-      font-size: 0.85rem;
-      text-align: center;
-      margin-top: 12px;
-    }
-
-    .error-msg.show {
-      display: block;
-    }
-
-    .result-box {
-      display: none;
-      margin-top: 22px;
-      border: 1.5px solid #f5c518;
-      border-radius: 16px;
-      padding: 22px 16px 18px;
-      background: #0f0f0f;
-    }
-
-    .result-box.show {
-      display: block;
-    }
-
-    .result-kicker {
-      color: #f5c518;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
-    .result-number {
-      font-size: 2.6rem;
-      font-weight: 800;
-      text-align: center;
-      line-height: 1.1;
-      color: #fff;
-    }
-
-    .result-category {
-      text-align: center;
-      font-size: 1rem;
-      font-weight: 700;
-      margin-top: 6px;
-      margin-bottom: 20px;
-    }
-
-    .bmi-scale-wrap {
-      margin: 0 2px 8px;
-    }
-
-    .bmi-scale {
-      position: relative;
-      height: 14px;
-      border-radius: 999px;
-      overflow: visible;
-      display: flex;
-      background: #222;
-    }
-
-    .bmi-seg {
-      height: 100%;
-    }
-
-    .bmi-seg:first-child {
-      border-radius: 999px 0 0 999px;
-    }
-
-    .bmi-seg:last-child {
-      border-radius: 0 999px 999px 0;
-    }
-
-    .seg-under {
-      background: #3b82f6;
-      flex: 3.5;
-    }
-
-    .seg-normal {
-      background: #22c55e;
-      flex: 6.5;
-    }
-
-    .seg-over {
-      background: #eab308;
-      flex: 5;
-    }
-
-    .seg-ob1 {
-      background: #f97316;
-      flex: 5;
-    }
-
-    .seg-ob2 {
-      background: #ef4444;
-      flex: 5;
-    }
-
-    .seg-ob3 {
-      background: #b91c1c;
-      flex: 5;
-    }
-
-    .bmi-marker {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      border: 3px solid #111;
-      box-shadow: 0 0 0 2px #f5c518, 0 2px 8px rgba(0, 0, 0, 0.5);
-      z-index: 2;
-      transition: left 0.35s ease;
-    }
-
-    .bmi-marker-label {
-      position: absolute;
-      top: -28px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #f5c518;
-      color: #111;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .bmi-scale-labels {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 8px;
-      font-size: 0.68rem;
-      color: #777;
-      padding: 0 2px;
-    }
-
-    .bmi-legend {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: #c0c0c0;
-      background: #141414;
-      border: 1px solid #2a2a2a;
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    .legend-item.active {
-      border-color: #f5c518;
-      color: #fff;
-    }
-
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .page-footer {
-      text-align: center;
-      margin-top: 20px;
-      color: #666;
-      font-size: 0.8rem;
-    }
-
-    .page-footer a {
-      color: #f5c518;
-      text-decoration: none;
-    }
+    body.calc-page { background: #0a0a0a; }
+    .page-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 48px; }
+    .calc-shell { max-width: 440px; margin: 0 auto; }
+    .calc-card { background: #141414; border: 1px solid #2a2a2a; border-radius: 20px; padding: 28px 22px 24px; }
+    .calc-badge { display: inline-block; background: #f5c518; color: #000; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }
+    .calc-card h1 { font-size: 1.55rem; font-weight: 700; line-height: 1.25; margin-bottom: 10px; color: #fff; }
+    .calc-card .intro { color: #9a9a9a; font-size: 0.92rem; margin-bottom: 26px; line-height: 1.5; }
+    .metrics-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .metric label { display: block; font-size: 0.82rem; color: #9a9a9a; margin-bottom: 8px; }
+    .metric input { width: 100%; background: #0f0f0f; border: 1px solid #2f2f2f; color: #fff; border-radius: 12px; padding: 14px 12px; font-size: 1rem; outline: none; font-family: inherit; }
+    .metric input:focus { border-color: #f5c518; }
+    .metric input::placeholder { color: #555; }
+    .calc-submit { width: 100%; background: #f5c518; color: #111; border: none; border-radius: 12px; padding: 16px; font-size: 1.02rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .calc-submit:hover { background: #e0b000; }
+    .error-msg { display: none; color: #f87171; font-size: 0.85rem; text-align: center; margin-top: 12px; }
+    .error-msg.show { display: block; }
+    .result-box { display: none; margin-top: 22px; border: 1.5px solid #f5c518; border-radius: 16px; padding: 22px 16px 18px; background: #0f0f0f; }
+    .result-box.show { display: block; }
+    .result-kicker { color: #f5c518; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; text-align: center; margin-bottom: 10px; }
+    .result-number { font-size: 2.6rem; font-weight: 800; text-align: center; line-height: 1.1; color: #fff; }
+    .result-category { text-align: center; font-size: 1rem; font-weight: 700; margin-top: 6px; margin-bottom: 20px; }
+    .bmi-scale-wrap { margin: 0 2px 8px; }
+    .bmi-scale { position: relative; height: 14px; border-radius: 999px; overflow: visible; display: flex; background: #222; }
+    .bmi-seg { height: 100%; }
+    .bmi-seg:first-child { border-radius: 999px 0 0 999px; }
+    .bmi-seg:last-child { border-radius: 0 999px 999px 0; }
+    .seg-under { background: #3b82f6; flex: 3.5; }
+    .seg-normal { background: #22c55e; flex: 6.5; }
+    .seg-over { background: #eab308; flex: 5; }
+    .seg-ob1 { background: #f97316; flex: 5; }
+    .seg-ob2 { background: #ef4444; flex: 5; }
+    .seg-ob3 { background: #b91c1c; flex: 5; }
+    .bmi-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #111; box-shadow: 0 0 0 2px #f5c518, 0 2px 8px rgba(0, 0, 0, 0.5); z-index: 2; transition: left 0.35s ease; }
+    .bmi-marker.goal { border-color: #1e3a8a; box-shadow: 0 0 0 2px #3b82f6, 0 2px 8px rgba(0, 0, 0, 0.5); background: #3b82f6; z-index: 1; }
+    .bmi-marker-label { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); background: #f5c518; color: #111; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+    .bmi-marker-label.goal-label { background: #3b82f6; color: #fff; }
+    .bmi-scale-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.68rem; color: #777; padding: 0 2px; }
+    .bmi-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: #c0c0c0; background: #141414; border: 1px solid #2a2a2a; border-radius: 10px; padding: 8px 10px; }
+    .legend-item.active { border-color: #f5c518; color: #fff; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .goal-bmi-note { text-align: center; font-size: 0.82rem; color: #93c5fd; margin-top: 10px; display: none; }
+    .goal-bmi-note.show { display: block; }
+    .page-footer { text-align: center; margin-top: 20px; color: #666; font-size: 0.8rem; }
+    .page-footer a { color: #f5c518; text-decoration: none; }
   </style>
 </head>
 
@@ -316,7 +77,6 @@
             <a href="testosteron.html">Testosteron</a>
           </div>
         </div>
-        <a class="topnav-home" href="profil.html">Konto</a>
         <a class="topnav-home" href="index.html">STRONA GŁÓWNA</a>
       </div>
     </nav>
@@ -354,6 +114,9 @@
               <div class="bmi-seg seg-ob1"></div>
               <div class="bmi-seg seg-ob2"></div>
               <div class="bmi-seg seg-ob3"></div>
+              <div class="bmi-marker goal" id="bmi-goal-marker" style="left: 50%; display: none;">
+                <span class="bmi-marker-label goal-label" id="bmi-goal-label">cel</span>
+              </div>
               <div class="bmi-marker" id="bmi-marker" style="left: 50%;">
                 <span class="bmi-marker-label" id="bmi-marker-label">—</span>
               </div>
@@ -363,6 +126,7 @@
             </div>
           </div>
 
+          <p class="goal-bmi-note" id="goal-bmi-note"></p>
           <div class="bmi-legend" id="bmi-legend">
             <div class="legend-item" data-cat="under"><span class="legend-dot" style="background:#3b82f6"></span><18,5 Niedowaga</div>
             <div class="legend-item" data-cat="normal"><span class="legend-dot" style="background:#22c55e"></span>18,5–24,9 Norma</div>
@@ -378,6 +142,37 @@
   </div>
   <script src="nav.js"></script>
   <script>
+    function updateGoalMarker() {
+      const note = document.getElementById('goal-bmi-note');
+      const marker = document.getElementById('bmi-goal-marker');
+      const label = document.getElementById('bmi-goal-label');
+      if (!marker) return;
+      let height = parseFloat(document.getElementById('bmi-height').value);
+      let goalW = null;
+      try {
+        if (window.HZ) {
+          const st = HZ.getState();
+          if (st && st.profile) {
+            if (!height && st.profile.height) height = Number(st.profile.height);
+            if (st.profile.goalWeight != null) goalW = Number(st.profile.goalWeight);
+          }
+        }
+      } catch (e) {}
+      if (!goalW || !height || height < 120) {
+        marker.style.display = 'none';
+        if (note) { note.classList.remove('show'); note.textContent = ''; }
+        return;
+      }
+      const goalBmi = goalW / ((height / 100) * (height / 100));
+      marker.style.display = 'block';
+      marker.style.left = bmiToPercent(goalBmi) + '%';
+      label.textContent = 'cel ' + goalBmi.toFixed(1);
+      if (note) {
+        note.textContent = 'Cel wagowy: ' + goalW.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' kg → BMI ' + goalBmi.toFixed(1);
+        note.classList.add('show');
+      }
+    }
+
     function bmiToPercent(bmi) {
       const min = 15, max = 45;
       const clamped = Math.min(max, Math.max(min, bmi));
@@ -418,6 +213,22 @@
       document.querySelectorAll('.legend-item').forEach(el => el.classList.toggle('active', el.dataset.cat === key));
       document.getElementById('result-box').classList.add('show');
       document.getElementById('result-box').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      updateGoalMarker();
+    }
+  </script>
+  <script>
+    document.getElementById('bmi-height').addEventListener('input', updateGoalMarker);
+    document.getElementById('bmi-weight').addEventListener('input', updateGoalMarker);
+    if (window.HZ) {
+      HZ.init().then(function () { updateGoalMarker(); });
+      HZ.onChange(function () { updateGoalMarker(); });
+    } else {
+      setTimeout(function () {
+        if (window.HZ) {
+          HZ.init().then(function () { updateGoalMarker(); });
+          HZ.onChange(function () { updateGoalMarker(); });
+        }
+      }, 500);
     }
   </script>
 </body>
