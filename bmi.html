@@ -87,7 +87,6 @@
     .bmi-goal-toggle.hidden { display: none; }
     .page-footer { text-align: center; margin-top: 20px; color: #666; font-size: 0.8rem; }
     .page-footer a { color: #f5c518; text-decoration: none; }
-    .prefill-hint { font-size: 0.8rem; color: #777; margin: 0 0 10px; }
     @media (max-width: 520px) {
       .field-row { grid-template-columns: 1fr; }
       .bmi-legend { grid-template-columns: 1fr; }
@@ -121,7 +120,6 @@
   <div class="calc-card">
     <h1>Kalkulator BMI</h1>
     <p class="intro">Wskaźnik masy ciała (BMI) to stosunek wagi do wzrostu. Wynik orientacyjny — nie zastępuje konsultacji medycznej.</p>
-    <p class="prefill-hint" id="prefillHint"></p>
 
     <div class="field-row">
       <div>
@@ -136,7 +134,6 @@
 
     <div class="btn-row">
       <button type="button" class="btn btn-primary" id="bmi-calc">Oblicz BMI</button>
-      <button type="button" class="btn btn-secondary" id="bmi-prefill">Użyj danych z profilu</button>
     </div>
 
     <div class="result-box" id="bmi-result">
@@ -280,22 +277,6 @@
     }
   })();
   document.getElementById('bmi-weight').addEventListener('input', updateGoalMarker);
-
-  document.getElementById('bmi-prefill').addEventListener('click', function () {
-    try {
-      if (!window.HZ || !HZ.getState().loggedIn) {
-        document.getElementById('prefillHint').textContent = 'Zaloguj się w Koncie, aby użyć danych z profilu.';
-        return;
-      }
-      const st = HZ.getState();
-      if (st.profile && st.profile.height) document.getElementById('bmi-height').value = st.profile.height;
-      if (st.latestWeight) document.getElementById('bmi-weight').value = st.latestWeight;
-      document.getElementById('prefillHint').textContent = 'Uzupełniono danymi z konta.';
-      updateGoalMarker();
-    } catch (e) {
-      document.getElementById('prefillHint').textContent = 'Nie udało się wczytać profilu.';
-    }
-  });
 
   if (window.HZ) {
     HZ.init().then(function () { updateGoalMarker(); });
