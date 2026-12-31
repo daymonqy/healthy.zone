@@ -1,1 +1,139 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historia wagi – healthy.zone</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" sizes="32x32" href="hz.png">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body.calc-page{background:#0a0a0a}.page-wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}.calc-card{background:#141414;border:1px solid #2a2a2a;border-radius:20px;padding:24px 20px;margin-bottom:16px}.calc-card h1{font-size:1.45rem;font-weight:700;margin:0 0 8px;color:#fff}.calc-card h2{font-size:1.05rem;font-weight:700;margin:0 0 14px;color:#fff}.intro{color:#9a9a9a;font-size:.92rem;margin:0 0 18px;line-height:1.5}.field-label{display:block;font-size:.82rem;color:#9a9a9a;margin-bottom:7px}input,select{width:100%;background:#0f0f0f;border:1px solid #2f2f2f;color:#fff;border-radius:12px;padding:13px 12px;font-size:1rem;outline:none;font-family:inherit}input:focus,select:focus{border-color:#f5c518}.btn-row{display:flex;flex-wrap:wrap;gap:10px}.btn{border:none;border-radius:12px;padding:13px 16px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}.btn-primary{background:#f5c518;color:#111}.btn-secondary{background:#1a1a1a;color:#e8e8e8;border:1px solid #333}.btn-danger{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}.btn:disabled{opacity:.4;cursor:not-allowed}.status{margin:12px 0 0;font-size:.85rem;color:#9a9a9a}.status.ok{color:#86efac}.status.err{color:#fca5a5}.note{color:#777;font-size:.78rem;line-height:1.45;margin:10px 0 0}.user-bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px;padding:12px 14px;margin-bottom:14px}.user-bar.show{display:flex}.user-bar strong{color:#f5c518}.weight-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:14px}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}.stat{background:#0f0f0f;border:1px solid #2a2a2a;border-radius:12px;padding:12px}.stat span{display:block;color:#888;font-size:.75rem;margin-bottom:6px}.stat strong{font-size:1.2rem;color:#fff}.chart-wrap{position:relative;height:320px;background:#0f0f0f;border-radius:14px;padding:12px;border:1px solid #222}table{width:100%;border-collapse:collapse}th,td{padding:11px 8px;text-align:left;border-bottom:1px solid #222}th{color:#888;font-size:.78rem}td{color:#e8e8e8;font-size:.9rem}.empty{color:#777;text-align:center;padding:22px 8px}.page-footer{text-align:center;margin-top:20px;color:#666;font-size:.8rem}.page-footer a{color:#f5c518;text-decoration:none}.login-hint{display:none;margin:12px 0 4px}.login-hint.show{display:block}.login-box{text-align:center;padding:22px 16px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:16px}.login-title{margin:0 0 8px;font-size:1.2rem;font-weight:700}.login-title a{color:#f5c518;text-decoration:none}.goal-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin:0 0 16px}.goal-line-legend{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#93c5fd;margin:0 0 10px}.goal-line-legend i{display:inline-block;width:28px;height:0;border-top:2px dashed #3b82f6}.chip{appearance:none;border:1px solid #333;background:#0f0f0f;color:#c0c0c0;border-radius:999px;padding:7px 12px;font-size:.78rem;font-weight:600;cursor:pointer}.chip.active{background:rgba(245,197,24,.12);border-color:#f5c518;color:#f5c518}.chart-filters-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.btn-filters{background:#1a1a1a;color:#e8e8e8;border:1px solid #333;border-radius:12px;padding:10px 14px;font-size:.9rem;font-weight:700;cursor:pointer}.filters-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:80;align-items:center;justify-content:center;padding:16px}.filters-backdrop.show{display:flex}.filters-modal{width:min(420px,100%);background:#141414;border:1px solid #2a2a2a;border-radius:18px;padding:18px 16px;max-height:min(90vh,640px);overflow:auto}.hidden{display:none!important}@media(max-width:640px){.weight-form{grid-template-columns:1fr}.chart-wrap{height:260px}}
+</style>
+</head>
+<body class="calc-page">
+<div class="page-wrap">
+<nav class="topnav">
+  <a class="topnav-brand" href="index.html">healthy<span>.zone</span></a>
+  <div class="topnav-actions">
+    <div class="dropdown"><button type="button" class="dropdown-btn" aria-expanded="false">Kalkulatory ▾</button>
+      <div class="dropdown-menu">
+        <a href="zapotrzebowanie.html">Zapotrzebowanie kaloryczne</a>
+        <a href="woda.html">Zapotrzebowanie wody</a>
+        <a href="masa-miesniowa.html">Potencjał masy mięśniowej</a>
+        <a href="bmi.html">Kalkulator BMI</a>
+        <a href="waga.html">Historia wagi</a>
+      </div>
+    </div>
+    <div class="dropdown"><button type="button" class="dropdown-btn" aria-expanded="false">Zdrowie ▾</button>
+      <div class="dropdown-menu"><a href="testosteron.html">Testosteron</a></div>
+    </div>
+    <a class="topnav-home" href="index.html">STRONA GŁÓWNA</a>
+  </div>
+</nav>
+
+<div class="calc-card">
+  <h1>Historia wagi</h1>
+  <p class="intro">Logowanie jest wspólne dla całej strony — wejdź w <a href="profil.html" style="color:#f5c518">Konto</a>. Tu zapisujesz pomiary; ostatnia waga trafia do kalkulatorów.</p>
+  <div class="user-bar" id="userBar">
+    <div>Zalogowany: <strong id="userLabel">—</strong></div>
+    <div class="btn-row">
+      <a class="btn btn-secondary" href="profil.html" style="text-decoration:none;display:inline-block">Profil</a>
+      <button type="button" class="btn btn-secondary" id="btnLogout">Wyloguj</button>
+    </div>
+  </div>
+  <div class="login-hint" id="loginHint">
+    <div class="login-box">
+      <p class="login-title"><a href="profil.html">Zaloguj się</a></p>
+      <p class="note" style="margin:0">Aby zapisywać wagę, widzieć wykres i cel wagowy, zaloguj się na konto.</p>
+      <a class="btn btn-primary" href="profil.html" style="text-decoration:none;display:inline-block;margin-top:14px">Przejdź do konta</a>
+    </div>
+  </div>
+  <p class="status" id="status">Łączenie…</p>
+</div>
+
+<div class="calc-card" id="trackerCard">
+  <form class="weight-form" id="weightForm">
+    <div><label class="field-label" for="weightInput">Waga (kg)</label><input id="weightInput" type="number" min="30" max="300" step="0.01" required></div>
+    <div><label class="field-label" for="dateInput">Data</label><input id="dateInput" type="date" required></div>
+    <div><label class="field-label" for="timeInput">Godzina (opcjonalnie)</label><input id="timeInput" type="time"></div>
+    <button type="submit" class="btn btn-primary" id="addBtn" disabled>Dodaj pomiar</button>
+  </form>
+  <div class="goal-panel" id="goalPanel" style="display:none">
+    <label class="field-label" for="goalWeightInput">Cel wagowy (kg)</label>
+    <div class="goal-row">
+      <input id="goalWeightInput" type="number" min="30" max="300" step="0.1" placeholder="np. 75,0">
+      <button type="button" class="btn btn-secondary" id="btnSaveGoal">Zapisz cel</button>
+    </div>
+    <div class="goal-line-legend" id="goalLegend" style="display:none"><i></i> Linia celu na wykresie</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>Pomiary</span><strong id="count">0</strong></div>
+    <div class="stat"><span>Ostatnia</span><strong id="latest">—</strong></div>
+    <div class="stat"><span>Zmiana</span><strong id="delta">—</strong></div>
+  </div>
+  <div class="chart-filters-bar">
+    <span class="note" id="filterSummary">Zakres: wszystko</span>
+    <button type="button" class="btn-filters" id="btnFilters">Filtry</button>
+  </div>
+  <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
+  <h2 style="margin-top:18px">Lista</h2>
+  <div id="tableWrap"><p class="empty" id="emptyMsg">Brak pomiarów</p><table id="weightTable" class="hidden"><thead><tr><th>Data</th><th>Pora</th><th>Waga</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+</div>
+
+<div class="filters-backdrop" id="filtersModal">
+  <div class="filters-modal">
+    <h3 style="color:#fff;margin:0 0 12px">Filtry wykresu</h3>
+    <div class="btn-row" style="margin-bottom:12px">
+      <button type="button" class="chip active" data-range="all">Wszystko</button>
+      <button type="button" class="chip" data-range="month">Miesiąc</button>
+      <button type="button" class="chip" data-range="3months">3 miesiące</button>
+      <button type="button" class="chip" data-range="year">Rok</button>
+    </div>
+    <div class="btn-row" style="margin-bottom:12px">
+      <button type="button" class="chip active" data-period="all">Wszystkie pory</button>
+      <button type="button" class="chip" data-period="poranek">Poranek</button>
+      <button type="button" class="chip" data-period="popoludnie">Popołudnie</button>
+      <button type="button" class="chip" data-period="wieczor">Wieczór</button>
+      <button type="button" class="chip" data-period="brak">Brak</button>
+    </div>
+    <div class="btn-row"><button type="button" class="btn btn-primary" id="btnCloseFilters">Zamknij</button></div>
+  </div>
+</div>
+
+<div class="page-footer"><a href="index.html">← Strona główna</a> · healthy.zone</div>
+</div>
+<script src="nav.js"></script>
+<script src="auth.js"></script>
+<script>
+const userBar=document.getElementById('userBar'),loginHint=document.getElementById('loginHint'),addBtn=document.getElementById('addBtn');
+let measurements=[],editId=null,rangeMode='all',periodFilter='all';
+function setStatus(msg,type){const el=document.getElementById('status');el.textContent=msg;el.className='status'+(type?' '+type:'')}
+function assignPeriod(hour){if(hour==null||hour==='')return'brak';const h=Number(hour);if(h>=5&&h<12)return'poranek';if(h>=12&&h<17)return'popoludnie';return'wieczor'}
+function periodLabel(p){return({poranek:'Poranek',popoludnie:'Popołudnie',wieczor:'Wieczór',brak:'Brak'})[p]||p}
+function formatWeight(w){return Number(w).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function sortKey(m){return(m.date||'')+'T'+(m.time||'')}
+function dateToTimestamp(dateStr){const p=(dateStr||'').split('-').map(Number);if(p.length<3)return 0;return Date.UTC(p[0],p[1]-1,p[2])}
+function formatTimestamp(ts){const d=new Date(ts);return d.toLocaleDateString('pl-PL')}
+function migrateMeasurements(list){return(list||[]).map(m=>{const copy=Object.assign({},m);if(!copy.period){const hour=copy.time?Number(String(copy.time).split(':')[0]):null;copy.period=assignPeriod(hour)}copy.weight=Number(copy.weight);return copy})}
+function filteredForChart(){let list=measurements.slice();if(periodFilter&&periodFilter!=='all')list=list.filter(m=>m.period===periodFilter);if(rangeMode==='month'||rangeMode==='3months'||rangeMode==='year'){const now=new Date();const cutoff=new Date(now);if(rangeMode==='month')cutoff.setMonth(cutoff.getMonth()-1);else if(rangeMode==='3months')cutoff.setMonth(cutoff.getMonth()-3);else cutoff.setFullYear(cutoff.getFullYear()-1);const c=cutoff.getTime();list=list.filter(m=>dateToTimestamp(m.date)>=c)}return list}
+const chart=new Chart(document.getElementById('weightChart'),{type:'line',data:{datasets:[{label:'Waga',data:[],borderColor:'#f5c518',backgroundColor:'rgba(245,197,24,.12)',borderWidth:3,pointRadius:5,pointBackgroundColor:'#f5c518',fill:true,tension:0.25},{label:'Cel',data:[],borderColor:'#3b82f6',borderWidth:2,borderDash:[6,4],pointRadius:0,fill:false,tension:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:items=>items.length?formatTimestamp(items[0].parsed.x):'',label:ctx=>ctx.dataset.label==='Cel'?('Cel: '+formatWeight(ctx.parsed.y)+' kg'):(formatWeight(ctx.parsed.y)+' kg')}}},scales:{x:{type:'linear',ticks:{color:'#888',callback:v=>formatTimestamp(v),maxTicksLimit:7},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#888',callback:v=>v+' kg'},grid:{color:'rgba(255,255,255,.06)'}}}}});
+function getGoalWeight(){try{const st=HZ.getState();const g=st&&st.profile?st.profile.goalWeight:null;return g!=null&&Number.isFinite(Number(g))?Number(g):null}catch(e){return null}}
+function updateChartOnly(){const filtered=filteredForChart().sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));chart.data.datasets[0].data=filtered.map(item=>({x:dateToTimestamp(item.date),y:item.weight}));const goal=getGoalWeight();const legend=document.getElementById('goalLegend');if(goal!=null&&filtered.length){const xs=filtered.map(i=>dateToTimestamp(i.date));const minX=Math.min(...xs),maxX=Math.max(...xs);const pad=maxX===minX?86400000:0;chart.data.datasets[1].data=[{x:minX-pad,y:goal},{x:maxX+pad,y:goal}];if(legend)legend.style.display='flex'}else{chart.data.datasets[1].data=[];if(legend)legend.style.display=goal!=null?'flex':'none'}chart.update()}
+function persistMeasurements(){if(!HZ.session)return;try{HZ.setMeasurements(measurements);setStatus('Zapisano w chmurze.','ok')}catch(e){setStatus('Błąd zapisu.','err')}}
+function render(shouldPersist){measurements.sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));if(shouldPersist)persistMeasurements();updateChartOnly();document.getElementById('count').textContent=measurements.length;const last=measurements[measurements.length-1];document.getElementById('latest').textContent=last?formatWeight(last.weight)+' kg':'—';if(measurements.length>=2){const d=measurements[measurements.length-1].weight-measurements[measurements.length-2].weight;document.getElementById('delta').textContent=(d>=0?'+':'')+formatWeight(d)+' kg'}else document.getElementById('delta').textContent='—';const tbody=document.getElementById('tbody');tbody.innerHTML='';const empty=document.getElementById('emptyMsg');const table=document.getElementById('weightTable');if(!measurements.length){empty.classList.remove('hidden');table.classList.add('hidden');return}empty.classList.add('hidden');table.classList.remove('hidden');[...measurements].reverse().forEach(m=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+m.date+(m.time?' '+m.time:'')+'</td><td>'+periodLabel(m.period)+'</td><td>'+formatWeight(m.weight)+' kg</td><td><button type="button" class="btn btn-secondary" data-edit="'+m.id+'">Edytuj</button> <button type="button" class="btn btn-danger" data-del="'+m.id+'">Usuń</button></td>';tbody.appendChild(tr)});tbody.querySelectorAll('[data-del]').forEach(btn=>btn.addEventListener('click',()=>{measurements=measurements.filter(x=>x.id!==btn.dataset.del);render(true)}));tbody.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>{const m=measurements.find(x=>x.id===btn.dataset.edit);if(!m)return;editId=m.id;document.getElementById('weightInput').value=m.weight;document.getElementById('dateInput').value=m.date;document.getElementById('timeInput').value=m.time||'';addBtn.textContent='Zapisz zmiany';addBtn.disabled=false}))}
+document.getElementById('weightForm').addEventListener('submit',e=>{e.preventDefault();const weight=Number(document.getElementById('weightInput').value);const date=document.getElementById('dateInput').value;const time=document.getElementById('timeInput').value||'';if(!weight||!date)return;const hour=time?Number(time.split(':')[0]):null;const period=assignPeriod(hour);if(editId){const m=measurements.find(x=>x.id===editId);if(m){m.weight=weight;m.date=date;m.time=time;m.period=period}editId=null;addBtn.textContent='Dodaj pomiar'}else{measurements.push({id:String(Date.now())+Math.random().toString(16).slice(2),weight,date,time,period})}document.getElementById('weightForm').reset();document.getElementById('dateInput').value=new Date().toISOString().slice(0,10);render(true)});
+document.getElementById('btnFilters').addEventListener('click',()=>document.getElementById('filtersModal').classList.add('show'));
+document.getElementById('btnCloseFilters').addEventListener('click',()=>document.getElementById('filtersModal').classList.remove('show'));
+document.getElementById('filtersModal').addEventListener('click',e=>{if(e.target.id==='filtersModal')e.currentTarget.classList.remove('show')});
+document.querySelectorAll('[data-range]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-range]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');rangeMode=btn.dataset.range;document.getElementById('filterSummary').textContent='Zakres: '+btn.textContent;updateChartOnly()}));
+document.querySelectorAll('[data-period]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-period]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');periodFilter=btn.dataset.period;updateChartOnly()}));
+function applyAuthState(state){const goalPanel=document.getElementById('goalPanel');const goalInput=document.getElementById('goalWeightInput');if(state.loggedIn){userBar.classList.add('show');loginHint.classList.remove('show');document.getElementById('userLabel').textContent=state.name;addBtn.disabled=false;measurements=migrateMeasurements(state.measurements);if(goalPanel)goalPanel.style.display='block';if(goalInput)goalInput.value=state.profile&&state.profile.goalWeight!=null?state.profile.goalWeight:'';setStatus('Zalogowano. Pomiary z konta.','ok');render(false)}else{userBar.classList.remove('show');loginHint.classList.add('show');addBtn.disabled=true;measurements=[];editId=null;addBtn.textContent='Dodaj pomiar';if(goalPanel)goalPanel.style.display='none';setStatus('Zaloguj się, aby korzystać z historii wagi.');render(false)}}
+document.getElementById('btnLogout').addEventListener('click',async()=>{await HZ.logout();applyAuthState(HZ.getState());setStatus('Wylogowano.')});
+document.getElementById('btnSaveGoal').addEventListener('click',()=>{try{const v=document.getElementById('goalWeightInput').value;HZ.setProfile({goalWeight:v===''?null:v});setStatus('Cel wagowy zapisany.','ok');updateChartOnly()}catch(e){setStatus(e.message||'Błąd zapisu celu','err')}});
+document.getElementById('dateInput').value=new Date().toISOString().slice(0,10);
+HZ.init().then(state=>{if(!state.dbReady)setStatus('Baza wymaga uprawnień.','err');applyAuthState(state)});HZ.onChange(applyAuthState);
+</script>
+</body>
+</html>
