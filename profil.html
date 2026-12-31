@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body.calc-page{background:#0a0a0a}
-.page-wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+.page-wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}.calc-shell{max-width:440px;margin:0 auto}
 .calc-card{background:#141414;border:1px solid #2a2a2a;border-radius:20px;padding:24px 20px;margin-bottom:16px}
 .calc-badge{display:inline-block;background:#f5c518;color:#000;font-size:11px;font-weight:700;letter-spacing:.6px;padding:6px 12px;border-radius:999px;margin-bottom:14px}
 .calc-card h1{font-size:1.45rem;font-weight:700;margin:0 0 8px;color:#fff}
@@ -39,15 +39,11 @@ input:focus,select:focus{border-color:#f5c518}
 .hidden{display:none!important}
 .page-footer{text-align:center;margin-top:20px;color:#666;font-size:.8rem}
 .page-footer a{color:#f5c518;text-decoration:none}
-.activity-pal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.pal-btn{background:#0f0f0f;border:1px solid #2f2f2f;color:#e8e8e8;border-radius:12px;padding:12px 8px;font-size:.95rem;cursor:pointer;font-family:inherit}
+.activity-pal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.pal-btn{background:#0f0f0f;border:1px solid #2f2f2f;color:#e8e8e8;border-radius:12px;padding:14px 10px;font-size:.95rem;cursor:pointer;font-family:inherit}
 .pal-btn.active{background:#f5c518;border-color:#f5c518;color:#111;font-weight:700}
-.pal-desc{display:none;background:#0f0f0f;border-left:3px solid #f5c518;border-radius:10px;padding:12px 14px;font-size:.82rem;color:#cfcfcf;line-height:1.45;margin-bottom:8px}
+.pal-desc{display:none;background:#0f0f0f;border-left:3px solid #f5c518;border-radius:10px;padding:12px 14px;font-size:.82rem;color:#cfcfcf;line-height:1.45;margin-bottom:12px}
 .pal-desc.show{display:block}
-.activity-selected{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.activity-selected.hidden{display:none}
-.activity-chip{background:rgba(245,197,24,.12);border:1.5px solid #f5c518;color:#f5c518;border-radius:12px;padding:12px 16px;font-size:1rem;font-weight:700;cursor:default;font-family:inherit}
-#activityPicker.hidden{display:none}
 @media(max-width:640px){.login-grid,.profile-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -76,6 +72,7 @@ input:focus,select:focus{border-color:#f5c518}
   </div>
 </nav>
 
+<div class="calc-shell">
 <div class="calc-card">
   <div class="calc-badge">KONTO</div>
   <h1>Profil</h1>
@@ -127,24 +124,18 @@ input:focus,select:focus{border-color:#f5c518}
     <div style="margin-bottom:14px" id="activityBlock">
       <label class="field-label">Poziom aktywności (PAL)</label>
       <input type="hidden" id="activity" value="">
-      <div id="activitySelected" class="activity-selected hidden">
-        <button type="button" class="activity-chip" id="activityChip">PAL —</button>
-        <button type="button" class="btn btn-secondary" id="btnChangeActivity" style="padding:10px 12px;font-size:.85rem">Zmień</button>
+      <div class="pal-grid activity-pal-grid">
+        <button type="button" class="pal-btn" data-pal="1.2">1.2</button>
+        <button type="button" class="pal-btn" data-pal="1.3">1.3</button>
+        <button type="button" class="pal-btn" data-pal="1.4">1.4</button>
+        <button type="button" class="pal-btn" data-pal="1.5">1.5</button>
+        <button type="button" class="pal-btn" data-pal="1.6">1.6</button>
+        <button type="button" class="pal-btn" data-pal="1.7">1.7</button>
+        <button type="button" class="pal-btn" data-pal="1.8">1.8</button>
+        <button type="button" class="pal-btn" data-pal="1.9">1.9</button>
+        <button type="button" class="pal-btn" data-pal="2.0">2.0</button>
       </div>
-      <div id="activityPicker">
-        <div class="pal-grid activity-pal-grid">
-          <button type="button" class="pal-btn" data-pal="1.2">1.2</button>
-          <button type="button" class="pal-btn" data-pal="1.3">1.3</button>
-          <button type="button" class="pal-btn" data-pal="1.4">1.4</button>
-          <button type="button" class="pal-btn" data-pal="1.5">1.5</button>
-          <button type="button" class="pal-btn" data-pal="1.6">1.6</button>
-          <button type="button" class="pal-btn" data-pal="1.7">1.7</button>
-          <button type="button" class="pal-btn" data-pal="1.8">1.8</button>
-          <button type="button" class="pal-btn" data-pal="1.9">1.9</button>
-          <button type="button" class="pal-btn" data-pal="2.0">2.0</button>
-        </div>
-        <div id="pal-desc" class="pal-desc"></div>
-      </div>
+      <div id="pal-desc" class="pal-desc"></div>
       <p class="note" style="margin-top:8px">Ten sam poziom PAL, którego używasz w kalkulatorach kalorii i wody.</p>
     </div>
     <div class="btn-row">
@@ -159,6 +150,7 @@ input:focus,select:focus{border-color:#f5c518}
   </div>
 
   <p class="status" id="status">Łączenie…</p>
+</div>
 </div>
 
 <div class="page-footer"><a href="index.html">← Strona główna</a> · healthy.zone</div>
@@ -175,47 +167,33 @@ function setStatus(msg, type) {
   statusEl.className = 'status' + (type ? ' ' + type : '');
 }
 const PAL_DESC = {
-  '1.2': 'PAL 1.2 – Bardzo niska aktywność: praca siedząca, brak treningów.',
-  '1.3': 'PAL 1.3 – Niska aktywność: sporadyczne spacery, max 1 lekki trening/tyg.',
-  '1.4': 'PAL 1.4 – Lekka aktywność: 1–2 spacery lub 1 lekki trening/tyg.',
-  '1.5': 'PAL 1.5 – Umiarkowana niska: 2–3 treningi siłowe/tyg.',
-  '1.6': 'PAL 1.6 – Umiarkowana: 3–4 treningi siłowe/tyg.',
-  '1.7': 'PAL 1.7 – Wysoka: praca mieszana + 3–4 treningi/tyg.',
-  '1.8': 'PAL 1.8 – Wysoka+: więcej pracy fizycznej lub 4–5 treningów/tyg.',
-  '1.9': 'PAL 1.9 – Bardzo wysoka: silna praca fizyczna + 4–6 treningów/tyg.',
-  '2.0': 'PAL 2.0 – Ekstremalna: ciężka praca fizyczna + regularne treningi.'
+  '1.2': 'PAL 1.2 – Bardzo niska aktywność: praca wyłącznie siedząca, brak treningów, bardzo mało chodzenia (mniej niż 5 tys. kroków dziennie).',
+  '1.3': 'PAL 1.3 – Niska aktywność: praca siedząca, tylko sporadyczne spacery, maksymalnie 1 lekki trening na tydzień.',
+  '1.4': 'PAL 1.4 – Lekka aktywność: praca siedząca + 1–2 krótkie spacery lub 1 lekki trening na tydzień, 6–8 tys. kroków dziennie.',
+  '1.5': 'PAL 1.5 – Umiarkowana niska aktywność: 2–3 treningi siłowe/tyg, praca siedząca, 8–10 tys. kroków dziennie.',
+  '1.6': 'PAL 1.6 – Umiarkowana aktywność: 3–4 treningi siłowe/tyg, praca siedząca, 10–12 tys. kroków dziennie.',
+  '1.7': 'PAL 1.7 – Wysoka aktywność: praca mieszana (częściowo siedząca, częściowo fizyczna) + 3–4 treningi siłowe/tyg, 10–11 tys. kroków dziennie.',
+  '1.8': 'PAL 1.8 – Wysoka aktywność: praca mieszana z wyraźnie większą ilością pracy fizycznej lub 4–5 treningów tygodniowo + 12–14 tys. kroków dziennie.',
+  '1.9': 'PAL 1.9 – Bardzo wysoka aktywność: praca mieszana z silnym udziałem pracy fizycznej + 4–6 treningów tygodniowo, 14–16 tys. kroków dziennie.',
+  '2.0': 'PAL 2.0 – Ekstremalna aktywność: ciężka praca fizyczna (np. budowa, logistyka) + 4–6 treningów tygodniowo, bardzo wysokie zapotrzebowanie energetyczne.'
 };
-function setActivityUI(val, expand) {
+function setPal(val) {
   const hidden = document.getElementById('activity');
-  const picker = document.getElementById('activityPicker');
-  const selected = document.getElementById('activitySelected');
-  const chip = document.getElementById('activityChip');
   const desc = document.getElementById('pal-desc');
   hidden.value = val || '';
   document.querySelectorAll('.pal-btn').forEach(b => {
     b.classList.toggle('active', val && b.dataset.pal === val);
   });
-  if (val && !expand) {
-    chip.textContent = 'PAL ' + val;
-    selected.classList.remove('hidden');
-    picker.classList.add('hidden');
-    if (desc) { desc.classList.remove('show'); desc.textContent = ''; }
-  } else {
-    selected.classList.add('hidden');
-    picker.classList.remove('hidden');
-    if (val && desc) {
-      desc.textContent = PAL_DESC[val] || '';
-      desc.classList.add('show');
-    }
+  if (val && desc) {
+    desc.textContent = PAL_DESC[val] || '';
+    desc.classList.add('show');
+  } else if (desc) {
+    desc.textContent = '';
+    desc.classList.remove('show');
   }
 }
 document.querySelectorAll('.pal-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    setActivityUI(btn.dataset.pal, false);
-  });
-});
-document.getElementById('btnChangeActivity').addEventListener('click', () => {
-  setActivityUI(document.getElementById('activity').value, true);
+  btn.addEventListener('click', () => setPal(btn.dataset.pal));
 });
 function refreshUI(state) {
   if (state.loggedIn) {
@@ -226,7 +204,7 @@ function refreshUI(state) {
     const p = state.profile || {};
     document.getElementById('birthDate').value = p.birthDate || '';
     document.getElementById('height').value = p.height != null ? p.height : '';
-    setActivityUI(p.activity || '', !p.activity);
+    setPal(p.activity || '');
     document.querySelectorAll('.sex-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.sex === p.sex);
     });
