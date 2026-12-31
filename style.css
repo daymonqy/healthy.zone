@@ -9,6 +9,8 @@
   --accent-hover: #e0b000;
   --success: #4ade80;
   --danger: #f87171;
+  --page-width: 720px;
+  --card-width: 440px;
 }
 
 * {
@@ -25,18 +27,23 @@ body {
   min-height: 100vh;
 }
 
+/* Unified layout: same nav width on every page, same calculator card width */
 .container,
 .page-wrap {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 0 16px 48px;
+  max-width: var(--page-width) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 16px;
+  padding-right: 16px;
 }
 body:not(.calc-page) .container {
-  padding: 24px 16px 60px;
+  padding-top: 24px;
+  padding-bottom: 60px;
 }
 .calc-shell {
-  max-width: 440px;
-  margin: 0 auto;
+  max-width: var(--card-width) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 .calc-card {
   background: #141414;
