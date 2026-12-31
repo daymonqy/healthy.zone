@@ -1,6 +1,6 @@
 /**
  * healthy.zone – wspólne konto (Supabase + szyfrowanie AES-GCM)
- * Profil: data urodzenia, wzrost, płeć, aktywność + historia wagi
+ * Profil: data urodzenia, wzrost, płeć, aktywność, cel wagowy + historia wagi
  */
 (function (global) {
   const SUPABASE_URL = 'https://msjvyhaptqgodkgessio.supabase.co';
@@ -9,7 +9,7 @@
 
   let supabaseClient = null;
   let session = null;
-  let profile = { birthDate: '', height: null, sex: null, activity: null };
+  let profile = { birthDate: '', height: null, sex: null, activity: null, goalWeight: null };
   let measurements = [];
   let saveTimer = null;
   let dbReady = false;
@@ -92,7 +92,7 @@
 
   function parsePayload(data) {
     if (Array.isArray(data)) {
-      return { profile: { birthDate: '', height: null, sex: null, activity: null }, measurements: data };
+      return { profile: { birthDate: '', height: null, sex: null, activity: null, goalWeight: null }, measurements: data };
     }
     const p = data && data.profile ? data.profile : {};
     return {
@@ -104,6 +104,12 @@
           var v = p.activity != null ? String(p.activity) : (p.pal != null ? String(p.pal) : '');
           var n = parseFloat(v);
           return Number.isFinite(n) && n >= 1.2 && n <= 2.0 ? (Math.round(n * 10) / 10).toFixed(1) : null;
+        })(),
+        goalWeight: (function () {
+          var g = p.goalWeight;
+          if (g === '' || g == null) return null;
+          var n = Number(g);
+          return Number.isFinite(n) && n >= 30 && n <= 300 ? Math.round(n * 100) / 100 : null;
         })()
       },
       measurements: Array.isArray(data && data.measurements) ? data.measurements : []
@@ -231,7 +237,7 @@
     const key = await deriveKey(password, salt);
     const saltB64 = bytesToB64(salt);
     session = { id, name: name.trim(), key, saltB64 };
-    profile = { birthDate: '', height: null, sex: null, activity: null };
+    profile = { birthDate: '', height: null, sex: null, activity: null, goalWeight: null };
     measurements = [];
     const enc = await encryptPayload(key);
     await dbUpsert({
@@ -269,7 +275,7 @@
 
   async function logout() {
     session = null;
-    profile = { birthDate: '', height: null, sex: null, activity: null };
+    profile = { birthDate: '', height: null, sex: null, activity: null, goalWeight: null };
     measurements = [];
     try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
     emit();
@@ -291,6 +297,13 @@
       else {
         var n = parseFloat(String(raw));
         profile.activity = Number.isFinite(n) && n >= 1.2 && n <= 2.0 ? (Math.round(n * 10) / 10).toFixed(1) : null;
+      }
+    }
+    if (partial.goalWeight !== undefined) {
+      if (partial.goalWeight === '' || partial.goalWeight == null) profile.goalWeight = null;
+      else {
+        var gw = Number(partial.goalWeight);
+        profile.goalWeight = Number.isFinite(gw) && gw >= 30 && gw <= 300 ? Math.round(gw * 100) / 100 : null;
       }
     }
     scheduleSave();
