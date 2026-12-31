@@ -29,12 +29,15 @@ body {
 
 /* Unified layout: same nav width on every page, same calculator card width */
 .container,
-.page-wrap {
+.page-wrap,
+.t-shell {
   max-width: var(--page-width) !important;
   margin-left: auto !important;
   margin-right: auto !important;
   padding-left: 16px;
   padding-right: 16px;
+  width: 100%;
+  box-sizing: border-box;
 }
 body:not(.calc-page) .container {
   padding-top: 24px;
