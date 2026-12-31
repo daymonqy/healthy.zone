@@ -85,6 +85,14 @@
     }
     .bmi-goal-toggle input { width: 16px; height: 16px; accent-color: #3b82f6; cursor: pointer; }
     .bmi-goal-toggle.hidden { display: none; }
+    .bmi-goals-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+    .bmi-goals-bar.hidden { display: none; }
+    .bmi-goal-btn {
+      appearance: none; border: 1px solid #333; background: #0f0f0f; color: #c0c0c0;
+      border-radius: 999px; padding: 7px 12px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .bmi-goal-btn.active { color: #fff; border-color: var(--gcolor, #3b82f6); background: rgba(59,130,246,.15); }
     .page-footer { text-align: center; margin-top: 20px; color: #666; font-size: 0.8rem; }
     .page-footer a { color: #f5c518; text-decoration: none; }
     @media (max-width: 520px) {
@@ -147,9 +155,7 @@
         <div class="bmi-seg seg-ob1"></div>
         <div class="bmi-seg seg-ob2"></div>
         <div class="bmi-seg seg-ob3"></div>
-        <div class="bmi-marker goal" id="bmi-goal-marker" style="left: 50%; display: none;">
-          <span class="bmi-marker-label goal-label" id="bmi-goal-label">cel</span>
-        </div>
+        <div id="bmi-goal-markers"></div>
         <div class="bmi-marker" id="bmi-marker" style="left: 50%;">
           <span class="bmi-marker-label" id="bmi-marker-label">BMI</span>
         </div>
@@ -158,9 +164,10 @@
         <span>15</span><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45</span>
       </div>
 
+      <div class="bmi-goals-bar hidden" id="bmi-goals-bar"></div>
       <label class="bmi-goal-toggle hidden" id="bmi-goal-toggle-wrap">
         <input type="checkbox" id="toggleShowGoalBmi" checked>
-        Pokaż cel wagowy na skali BMI
+        Pokaż cele wagowe na skali BMI
       </label>
       <p class="goal-bmi-note" id="goal-bmi-note"></p>
 
@@ -201,11 +208,13 @@
 
   function updateGoalMarker() {
     const note = document.getElementById('goal-bmi-note');
-    const marker = document.getElementById('bmi-goal-marker');
-    const label = document.getElementById('bmi-goal-label');
+    const markersHost = document.getElementById('bmi-goal-markers');
     const toggleWrap = document.getElementById('bmi-goal-toggle-wrap');
     const toggle = document.getElementById('toggleShowGoalBmi');
-    if (!marker) return;
+    const bar = document.getElementById('bmi-goals-bar');
+    if (!markersHost) return;
+
+    const COLORS = ['#3b82f6','#a78bfa','#22d3ee','#f472b6','#34d399','#fbbf24'];
 
     let showGoal = true;
     try {
@@ -213,37 +222,102 @@
     } catch (e) {}
     if (toggle) toggle.checked = showGoal;
 
+    let activeIds = null;
+    try {
+      const raw = localStorage.getItem('hz_bmi_active_goals');
+      if (raw) activeIds = JSON.parse(raw);
+    } catch (e) {}
+
     let height = parseFloat(document.getElementById('bmi-height').value);
-    let goalW = null;
+    let goals = [];
     try {
       if (window.HZ) {
         const st = HZ.getState();
         if (st && st.profile) {
           if (!height && st.profile.height) height = Number(st.profile.height);
-          if (st.profile.goalWeight != null) goalW = Number(st.profile.goalWeight);
+          if (Array.isArray(st.profile.goals) && st.profile.goals.length) {
+            goals = st.profile.goals.slice();
+          } else if (st.profile.goalWeight != null) {
+            goals = [{ id: 'legacy', label: 'Cel', weight: Number(st.profile.goalWeight) }];
+          }
         }
       }
     } catch (e) {}
 
-    const hasGoalData = goalW && height && height >= 120 && goalW >= 30 && goalW <= 300;
+    goals = goals.filter(function (g) {
+      const n = Number(g.weight);
+      return Number.isFinite(n) && n >= 30 && n <= 300;
+    });
+
+    const hasGoalData = goals.length && height && height >= 120;
     if (toggleWrap) {
       if (hasGoalData) toggleWrap.classList.remove('hidden');
       else toggleWrap.classList.add('hidden');
     }
+    if (bar) {
+      if (hasGoalData) {
+        bar.classList.remove('hidden');
+        bar.innerHTML = goals.map(function (g, idx) {
+          const color = COLORS[idx % COLORS.length];
+          const on = activeIds == null ? true : activeIds.indexOf(g.id) >= 0;
+          return '<button type="button" class="bmi-goal-btn' + (on ? ' active' : '') +
+            '" data-gid="' + g.id + '" style="--gcolor:' + color + ';border-color:' + (on ? color : '#333') + '">' +
+            (g.label || 'Cel') + ' · ' + Number(g.weight).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' kg</button>';
+        }).join('');
+        bar.querySelectorAll('.bmi-goal-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-gid');
+            let ids = activeIds == null ? goals.map(function (g) { return g.id; }) : activeIds.slice();
+            if (ids.indexOf(id) >= 0) ids = ids.filter(function (x) { return x !== id; });
+            else ids.push(id);
+            activeIds = ids;
+            try { localStorage.setItem('hz_bmi_active_goals', JSON.stringify(ids)); } catch (e) {}
+            updateGoalMarker();
+          });
+        });
+      } else {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+      }
+    }
 
+    markersHost.innerHTML = '';
     if (!hasGoalData || !showGoal) {
-      marker.style.display = 'none';
       if (note) { note.classList.remove('show'); note.textContent = ''; }
       return;
     }
 
-    const goalBmi = goalW / ((height / 100) * (height / 100));
-    marker.style.display = 'block';
-    marker.style.left = bmiToPercent(goalBmi) + '%';
-    if (label) label.textContent = 'cel ' + goalBmi.toFixed(1);
+    const visible = goals.filter(function (g) {
+      return activeIds == null || activeIds.indexOf(g.id) >= 0;
+    });
+
+    visible.forEach(function (g) {
+      const weight = Number(g.weight);
+      const goalBmi = weight / ((height / 100) * (height / 100));
+      const color = COLORS[(goals.indexOf(g)) % COLORS.length];
+      const el = document.createElement('div');
+      el.className = 'bmi-marker goal';
+      el.style.left = bmiToPercent(goalBmi) + '%';
+      el.style.display = 'block';
+      el.style.background = color;
+      el.style.boxShadow = '0 0 0 2px ' + color + ', 0 2px 8px rgba(0,0,0,.5)';
+      el.innerHTML = '<span class="bmi-marker-label goal-label" style="background:' + color + '">' +
+        (g.label || 'cel') + ' ' + goalBmi.toFixed(1) + '</span>';
+      markersHost.appendChild(el);
+    });
+
     if (note) {
-      note.classList.add('show');
-      note.textContent = 'Cel wagowy: ' + goalW.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' kg → BMI ' + goalBmi.toFixed(1);
+      if (visible.length) {
+        note.classList.add('show');
+        note.textContent = visible.map(function (g) {
+          const weight = Number(g.weight);
+          const goalBmi = weight / ((height / 100) * (height / 100));
+          return (g.label || 'Cel') + ': ' + weight.toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' kg → BMI ' + goalBmi.toFixed(1);
+        }).join(' · ');
+      } else {
+        note.classList.remove('show');
+        note.textContent = '';
+      }
     }
   }
 
