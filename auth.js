@@ -108,7 +108,7 @@
         goalWeight: (function () {
           var g = p.goalWeight;
           if (g === '' || g == null) return null;
-          var n = Number(g);
+          var n = Number(String(g).trim().replace(',', '.'));
           return Number.isFinite(n) && n >= 30 && n <= 300 ? Math.round(n * 100) / 100 : null;
         })()
       },
@@ -302,7 +302,7 @@
     if (partial.goalWeight !== undefined) {
       if (partial.goalWeight === '' || partial.goalWeight == null) profile.goalWeight = null;
       else {
-        var gw = Number(partial.goalWeight);
+        var gw = Number(String(partial.goalWeight).trim().replace(',', '.'));
         profile.goalWeight = Number.isFinite(gw) && gw >= 30 && gw <= 300 ? Math.round(gw * 100) / 100 : null;
       }
     }
